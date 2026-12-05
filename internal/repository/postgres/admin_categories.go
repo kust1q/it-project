@@ -28,12 +28,12 @@ func categoryError(err error) error {
 	var e *pq.Error
 
 	if errors.As(err, &e) {
-		switch e.Code {
-		case "23505":
+		switch {
+		case e.Code == "23505" && e.Constraint == "categories_name_key":
 			return errs.ErrCategoryName
-		case "23503":
+		case e.Code == "23503" && e.Constraint == "dishes_category_id_fkey":
 			return errs.ErrCategoryUsed
-		case "23514", "22003":
+		case e.Code == "23514" || e.Code == "22003":
 			return errs.ErrInvalid
 		}
 	}

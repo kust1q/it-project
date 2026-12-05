@@ -19,6 +19,11 @@ func (h *Handler) SetManagement(dishes DishManagementService, photos *media.Serv
 	h.media = photos
 }
 
+func (h *Handler) SetCatalog(allergens AllergenAdminService, ingredients IngredientAdminService) {
+	h.allergenService = allergens
+	h.ingredientService = ingredients
+}
+
 func (h *Handler) InitRouters() *gin.Engine {
 	router := gin.New()
 	router.Use(gin.Logger(), gin.Recovery())
@@ -42,14 +47,22 @@ func (h *Handler) InitRouters() *gin.Engine {
 	if categories, ok := h.admin.(CategoryAdminService); ok {
 		h.RegisterCategoryAdmin(router, categories, h.requireAdmin())
 	}
-	if h.dishService != nil && h.media != nil {
+	if h.allergenService != nil {
+		h.RegisterAllergenAdmin(router, h.allergenService, h.requireAdmin())
+	}
+	if h.ingredientService != nil {
+		h.RegisterIngredientAdmin(router, h.ingredientService, h.requireAdmin())
+	}
+	if h.dishService != nil {
 		protected.GET("/dishes", h.adminDishes)
 		protected.GET("/dishes/:id", h.adminDish)
 		protected.POST("/dishes", h.createDish)
 		protected.PATCH("/dishes/:id", h.updateDish)
-		protected.DELETE("/dishes/:id", h.deleteDish)
 		protected.PUT("/dishes/:id/stop", h.stopDish)
 		protected.PUT("/dishes/:id/archive", h.archiveDish)
+	}
+	if h.dishService != nil && h.media != nil {
+		protected.DELETE("/dishes/:id", h.deleteDish)
 		protected.POST("/dishes/:id/photos", h.uploadDishPhoto)
 		protected.POST("/info/:id/photos", h.uploadRestaurantPhoto)
 		protected.GET("/photos/:kind/:id", h.adminPhoto)

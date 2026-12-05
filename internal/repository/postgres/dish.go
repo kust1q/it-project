@@ -23,7 +23,12 @@ func dbError(err error) error {
 	var e *pq.Error
 	if errors.As(err, &e) {
 		switch e.Code {
-		case "23503", "23514", "22003", "23502":
+		case "23503":
+			if e.Constraint == "dish_ingredients_ingredient_id_fkey" {
+				return errs.ErrUnknownIngredient
+			}
+			return fmt.Errorf("%w: %s", errs.ErrInvalid, e.Message)
+		case "23514", "22003", "23502":
 			return fmt.Errorf("%w: %s", errs.ErrInvalid, e.Message)
 		case "23505":
 			return fmt.Errorf("%w: %s", errs.ErrConflict, e.Message)

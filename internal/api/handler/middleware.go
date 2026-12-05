@@ -2,6 +2,8 @@ package handler
 
 import (
 	"github.com/gin-gonic/gin"
+
+	"project/internal/domain/entity"
 )
 
 const (
@@ -25,6 +27,7 @@ func (h *Handler) requireAdmin() gin.HandlerFunc {
 			return
 		}
 		c.Set(adminContextKey, admin)
+		c.Request = c.Request.WithContext(entity.WithAdminID(c.Request.Context(), admin.ID))
 		c.Set(sessionContextKey, token)
 		c.Next()
 	}

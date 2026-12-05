@@ -1,6 +1,28 @@
 package handler
 
-import "project/internal/domain/entity"
+import (
+	"encoding/json"
+	"project/internal/domain/entity"
+	"project/internal/domain/errs"
+	"strings"
+)
+
+func (r *dishRequest) UnmarshalJSON(data []byte) error {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(data, &fields); err != nil {
+		return err
+	}
+	if fields == nil {
+		return errs.ErrInvalid
+	}
+	for key, raw := range fields {
+		if strings.EqualFold(key, "ingredients") && string(raw) == "null" {
+			return errs.ErrInvalid
+		}
+	}
+	type plain dishRequest
+	return json.Unmarshal(data, (*plain)(r))
+}
 
 func (r dishRequest) dish() entity.Dish {
 	dish := entity.Dish{

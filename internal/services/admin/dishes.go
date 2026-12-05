@@ -34,14 +34,8 @@ func (s *Service) SaveDish(ctx context.Context, adminID, id int64, d entity.Dish
 	if (d.CategoryID != nil && *d.CategoryID <= 0) || (d.Name != nil && strings.TrimSpace(*d.Name) == "") || (d.PortionWeight != nil && *d.PortionWeight <= 0) || (d.Price != nil && *d.Price <= 0) {
 		return 0, fmt.Errorf("admin.SaveDish.validate: %w", errs.ErrInvalid)
 	}
-	if d.Ingredients != nil {
-		seen := map[int64]bool{}
-		for _, i := range *d.Ingredients {
-			if i.ID <= 0 || i.Weight <= 0 || seen[i.ID] {
-				return 0, fmt.Errorf("admin.SaveDish.ingredients: %w", errs.ErrInvalid)
-			}
-			seen[i.ID] = true
-		}
+	if err := validateDishIngredients(d.Ingredients); err != nil {
+		return 0, fmt.Errorf("admin.SaveDish.ingredients: %w", err)
 	}
 	if d.Nutrition != nil {
 		n := d.Nutrition
@@ -79,4 +73,21 @@ func (s *Service) DeleteDish(ctx context.Context, adminID, id int64) ([]string, 
 		return nil, fmt.Errorf("admin.DeleteDish.delete: %w", err)
 	}
 	return keys, nil
+}
+
+func validateDishIngredients(ingredients *[]entity.DishIngredient) error {
+	if ingredients == nil {
+		return nil
+	}
+	seen := make(map[int64]struct{}, len(*ingredients))
+	for _, ingredient := range *ingredients {
+		if ingredient.ID <= 0 || ingredient.Weight <= 0 || !validNumeric10_2(ingredient.Weight) {
+			return errs.ErrInvalid
+		}
+		if _, ok := seen[ingredient.ID]; ok {
+			return errs.ErrInvalid
+		}
+		seen[ingredient.ID] = struct{}{}
+	}
+	return nil
 }

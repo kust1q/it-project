@@ -77,6 +77,10 @@ func run(logger *slog.Logger) error {
 	mediaService := media.New(dishRepo, minio.NewPhotoStorage(minioClient, cfg.Minio.BucketName), logger)
 	apiHandler := handler.New(menuService, showcaseService, adminService, logger, cfg.Admin.SessionTTL, cfg.Admin.CookieSecure)
 	apiHandler.SetManagement(adminService, mediaService)
+	apiHandler.SetCatalog(
+		admin.NewAllergenService(postgres.NewAllergenRepository(db)),
+		admin.NewIngredientService(postgres.NewIngredientRepository(db)),
+	)
 
 	server := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.App.Port),

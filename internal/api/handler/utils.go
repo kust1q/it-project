@@ -15,6 +15,10 @@ func (h *Handler) respond(c *gin.Context, value any, err error) {
 		c.JSON(http.StatusOK, value)
 		return
 	}
+	if errors.Is(err, errs.ErrUnknownIngredient) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": gin.H{"code": "unknown_ingredient", "message": "Ingredient does not exist"}})
+		return
+	}
 	if errors.Is(err, errs.ErrInvalid) {
 		invalid(c)
 		return

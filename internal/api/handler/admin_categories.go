@@ -3,11 +3,18 @@ package handler
 import (
 	"context"
 	"errors"
-	"github.com/gin-gonic/gin"
 	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+
 	"project/internal/domain/entity"
 	"project/internal/domain/errs"
-	"strconv"
+)
+
+const (
+	defaultCategoryPage  = 1
+	defaultCategoryLimit = 20
 )
 
 type CategoryAdminService interface {
@@ -26,7 +33,7 @@ func (h *Handler) RegisterCategoryAdmin(router *gin.Engine, s CategoryAdminServi
 	g := router.Group("/api/v1/admin/categories", auth)
 	reply := func(c *gin.Context, status int, v any, err error) {
 		if err == nil {
-			if status == 204 {
+			if status == http.StatusNoContent {
 				c.Status(status)
 			} else {
 				c.JSON(status, v)
@@ -37,15 +44,15 @@ func (h *Handler) RegisterCategoryAdmin(router *gin.Engine, s CategoryAdminServi
 		case errors.Is(err, errs.ErrInvalid):
 			invalid(c)
 		case errors.Is(err, errs.ErrCategoryUsed):
-			c.JSON(409, gin.H{"error": gin.H{"code": "category_in_use", "message": "Category contains dishes"}})
+			c.JSON(http.StatusConflict, gin.H{"error": gin.H{"code": "category_in_use", "message": "Category contains dishes"}})
 		case errors.Is(err, errs.ErrCategoryName):
-			c.JSON(409, gin.H{"error": gin.H{"code": "category_name_exists", "message": "Category name already exists"}})
+			c.JSON(http.StatusConflict, gin.H{"error": gin.H{"code": "category_name_exists", "message": "Category name already exists"}})
 		default:
 			h.respond(c, nil, err)
 		}
 	}
 	g.GET("", func(c *gin.Context) {
-		f := entity.CategoryFilter{Page: 1, Limit: 20, Search: c.Query("search"), Sort: c.Query("sort")}
+		f := entity.CategoryFilter{Page: defaultCategoryPage, Limit: defaultCategoryLimit, Search: c.Query("search"), Sort: c.Query("sort")}
 		for k, p := range map[string]*int{"page": &f.Page, "limit": &f.Limit} {
 			if v, ok := c.GetQuery(k); ok {
 				n, e := strconv.Atoi(v)
@@ -57,7 +64,7 @@ func (h *Handler) RegisterCategoryAdmin(router *gin.Engine, s CategoryAdminServi
 			}
 		}
 		v, e := s.Categories(c.Request.Context(), f)
-		reply(c, 200, v, e)
+		reply(c, http.StatusOK, v, e)
 	})
 	g.GET("/:id", func(c *gin.Context) {
 		id, ok := idParam(c)
@@ -65,7 +72,7 @@ func (h *Handler) RegisterCategoryAdmin(router *gin.Engine, s CategoryAdminServi
 			return
 		}
 		v, e := s.Category(c.Request.Context(), id)
-		reply(c, 200, v, e)
+		reply(c, http.StatusOK, v, e)
 	})
 	g.POST("", func(c *gin.Context) {
 		var in entity.CategoryInput
@@ -87,13 +94,13 @@ func (h *Handler) RegisterCategoryAdmin(router *gin.Engine, s CategoryAdminServi
 			return
 		}
 		v, e := s.UpdateCategory(c.Request.Context(), id, in)
-		reply(c, 200, v, e)
+		reply(c, http.StatusOK, v, e)
 	})
 	g.DELETE("/:id", func(c *gin.Context) {
 		id, ok := idParam(c)
 		if !ok {
 			return
 		}
-		reply(c, 204, nil, s.DeleteCategory(c.Request.Context(), id))
+		reply(c, http.StatusNoContent, nil, s.DeleteCategory(c.Request.Context(), id))
 	})
 }
