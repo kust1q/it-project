@@ -81,6 +81,9 @@ func TestSelectDishDay(t *testing.T) {
 		skipStats, lockBusy bool
 	}{
 		{name: "no views"},
+		{name: "only hidden views", stats: []entity.DishViewStats{stopped}},
+		{name: "clear hidden current without another candidate", current: previous(3, now.Add(-time.Minute)), stats: []entity.DishViewStats{stopped}, clear: true},
+		{name: "no selection while another request selects", stats: []entity.DishViewStats{first, leader}, lockBusy: true},
 		{name: "wait an hour before first selection", stats: []entity.DishViewStats{views(1, 1, 1, -time.Hour+time.Second, -time.Hour+time.Second)}},
 		{name: "select at exact hour", stats: []entity.DishViewStats{views(1, 1, 1, -time.Hour, -time.Hour)}, want: 1, save: true},
 		{name: "exclude stopped leader", stats: []entity.DishViewStats{first, leader, stopped}, want: 2, save: true},
@@ -92,6 +95,7 @@ func TestSelectDishDay(t *testing.T) {
 		{name: "clear previous day without visible candidates", current: previous(3, start.Add(-time.Minute)), stats: []entity.DishViewStats{stopped}, clear: true},
 		{name: "last view breaks tie", stats: []entity.DishViewStats{first, views(2, 4, 10, -2*time.Hour, -10*time.Minute)}, want: 2, save: true},
 		{name: "last event id breaks equal timestamps", stats: []entity.DishViewStats{first, views(2, 4, 10, -2*time.Hour, -15*time.Minute)}, want: 2, save: true},
+		{name: "dish id is final tie breaker", stats: []entity.DishViewStats{views(2, 4, 9, -2*time.Hour, -15*time.Minute), first}, want: 1, save: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			repo := &testRepository{current: tc.current, stats: tc.stats, lockBusy: tc.lockBusy}
@@ -148,5 +152,37 @@ func TestMonthsBeforeClampsToLastDay(t *testing.T) {
 	want := time.Date(2026, time.February, 28, 12, 0, 0, 0, time.UTC)
 	if got := monthsBefore(now, 3); !got.Equal(want) {
 		t.Fatalf("cutoff = %v, want %v", got, want)
+	}
+}
+
+func TestDishDayAtMoscowMidnight(t *testing.T) {
+	midnight := time.Date(2026, 12, 6, 21, 0, 0, 0, time.UTC)
+	previous := entity.DishDaySelection{DishID: 1, SelectedAt: midnight.Add(-time.Minute)}
+	visible := []entity.Dish{{ID: 1}, {ID: 2}}
+	for _, tc := range []struct {
+		name    string
+		now     time.Time
+		stats   []entity.DishViewStats
+		want    int64
+		cleared bool
+	}{
+		{name: "last minute of previous day", now: midnight.Add(-time.Second), want: 1},
+		{name: "midnight resets even within display hour", now: midnight, cleared: true},
+		{name: "first view of new day", now: midnight.Add(59 * time.Minute), stats: []entity.DishViewStats{{DishID: 2, Count: 1, FirstView: midnight, LastView: midnight, LastID: 1}}, cleared: true},
+		{name: "new day after first hour", now: midnight.Add(time.Hour), stats: []entity.DishViewStats{{DishID: 2, Count: 1, FirstView: midnight, LastView: midnight, LastID: 1}}, want: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := &testRepository{current: &previous, stats: tc.stats}
+			got, err := New(repo).selectDishDay(t.Context(), visible, tc.now)
+			if err != nil || got != tc.want || repo.cleared != tc.cleared {
+				t.Fatalf("selection=%d cleared=%v err=%v, want %d/%v", got, repo.cleared, err, tc.want, tc.cleared)
+			}
+			if !tc.now.Before(midnight) && (!repo.from.Equal(midnight) || !repo.until.Equal(tc.now)) {
+				t.Fatalf("statistics interval=%v to %v", repo.from, repo.until)
+			}
+			if tc.want == 2 && (repo.saved == nil || repo.saved.DishID != 2 || !repo.saved.SelectedAt.Equal(tc.now)) {
+				t.Fatalf("new day selection was not saved: %+v", repo.saved)
+			}
+		})
 	}
 }

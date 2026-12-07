@@ -57,9 +57,10 @@ func (r *PostgresRepository) GetDishDay(ctx context.Context) (*entity.DishDaySel
 func (r *PostgresRepository) ListDishViewStats(ctx context.Context, from, until time.Time) ([]entity.DishViewStats, error) {
 	var rows []dishViewStatsRow
 	if err := r.db.SelectContext(ctx, &rows, `
-  SELECT dish_id, count(*) AS view_count, min(viewed_at) AS first_view,
-         max(viewed_at) AS last_view, max(id) AS last_id
-  FROM dish_views WHERE viewed_at >= $1 AND viewed_at <= $2 GROUP BY dish_id`, from, until); err != nil {
+  SELECT DISTINCT ON (dish_id) dish_id, count(*) OVER (PARTITION BY dish_id) AS view_count,
+         min(viewed_at) OVER (PARTITION BY dish_id) AS first_view, viewed_at AS last_view, id AS last_id
+  FROM dish_views WHERE viewed_at >= $1 AND viewed_at <= $2
+  ORDER BY dish_id, viewed_at DESC, id DESC`, from, until); err != nil {
 		return nil, fmt.Errorf("postgres.ListDishViewStats.select: %w", err)
 	}
 	return convertSlice(rows, dishViewStatsRow.toEntity), nil
