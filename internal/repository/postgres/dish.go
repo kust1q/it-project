@@ -10,11 +10,14 @@ import (
 
 	"project/internal/domain/entity"
 	"project/internal/domain/errs"
+
+	"database/sql"
+	"errors"
 )
 
 func (r *PostgresRepository) ListDishes(ctx context.Context, categoryID int64, search string) ([]entity.Dish, error) {
 	const query = `
-  SELECT id, category_id, name, description, portion_weight, price,
+  SELECT id, version, category_id, name, description, portion_weight, price,
          is_archived, stopped_until, created_at, signature_since
   FROM dishes
   WHERE ($1::bigint = 0 OR category_id = $1)
@@ -29,7 +32,7 @@ func (r *PostgresRepository) ListDishes(ctx context.Context, categoryID int64, s
 
 func (r *PostgresRepository) GetDish(ctx context.Context, id int64) (entity.Dish, error) {
 	const query = `
-  SELECT id, category_id, name, description, portion_weight, price,
+  SELECT id, version, category_id, name, description, portion_weight, price,
          is_archived, stopped_until, created_at, signature_since
   FROM dishes WHERE id = $1`
 	var row dishRow
@@ -55,17 +58,43 @@ func (r *PostgresRepository) CreateDish(ctx context.Context, adminID int64, d en
 
 func (r *PostgresRepository) UpdateDish(ctx context.Context, adminID, id int64, d entity.Dish) (int64, error) {
 	const query = `
-  UPDATE dishes
-  SET category_id = COALESCE($2, category_id), name = COALESCE($3, name),
-      description = COALESCE($4, description), portion_weight = COALESCE($5, portion_weight),
-      price = COALESCE($6, price),
-      signature_since = CASE WHEN $7::boolean IS NULL THEN signature_since
-                            WHEN $7 THEN COALESCE(signature_since, $8) ELSE NULL END
-  WHERE id = $1 RETURNING id`
+		UPDATE dishes
+		SET category_id = COALESCE($2, category_id),
+		    name = COALESCE($3, name),
+		    description = COALESCE($4, description),
+		    portion_weight = COALESCE($5, portion_weight),
+		    price = COALESCE($6, price),
+		    signature_since = CASE
+		        WHEN $7::boolean IS NULL THEN signature_since
+		        WHEN $7 THEN COALESCE(signature_since, $8)
+		        ELSE NULL
+		    END,
+		    version = version + 1
+		WHERE id = $1 AND version = $9
+		RETURNING id`
+
 	result, err := r.writeDish(ctx, adminID, d, func(tx *sqlx.Tx) (int64, error) {
-		var result int64
-		err := tx.GetContext(ctx, &result, query, id, d.CategoryID, d.Name, d.Description, d.PortionWeight, d.Price, d.IsSignature, d.SignatureSince)
-		return result, notFound(err)
+		var savedID int64
+		err := tx.GetContext(ctx, &savedID, query,
+			id, d.CategoryID, d.Name, d.Description, d.PortionWeight,
+			d.Price, d.IsSignature, d.SignatureSince, d.Version,
+		)
+		if err == nil {
+			return savedID, nil
+		}
+		if !errors.Is(err, sql.ErrNoRows) {
+			return 0, err
+		}
+
+		var exists bool
+		const checkExists = `SELECT EXISTS (SELECT 1 FROM dishes WHERE id = $1)`
+		if err := tx.GetContext(ctx, &exists, checkExists, id); err != nil {
+			return 0, fmt.Errorf("postgres.UpdateDish.exists: %w", err)
+		}
+		if exists {
+			return 0, errs.ErrConflict
+		}
+		return 0, errs.ErrNotFound
 	})
 	if err != nil {
 		return 0, fmt.Errorf("postgres.UpdateDish.write: %w", writeError(err, errs.ErrInvalid))
@@ -128,10 +157,19 @@ func (r *PostgresRepository) UpdateDishAvailability(ctx context.Context, adminID
 	defer tx.Rollback()
 
 	const query = `
-  UPDATE dishes
-  SET is_archived = COALESCE($2, is_archived),
-      stopped_until = CASE WHEN $2 IS NULL THEN $3 ELSE stopped_until END
-  WHERE id = $1 RETURNING id`
+    UPDATE dishes
+    SET is_archived = COALESCE($2, is_archived),
+        stopped_until = CASE
+            WHEN $2 IS NULL THEN $3
+            ELSE stopped_until
+        END,
+        version = version + CASE
+            WHEN $2 IS NOT NULL AND is_archived IS DISTINCT FROM $2 THEN 1
+            WHEN $2 IS NULL AND stopped_until IS DISTINCT FROM $3 THEN 1
+            ELSE 0
+        END
+    WHERE id = $1
+    RETURNING id`
 	if err := tx.GetContext(ctx, &id, query, id, archived, stoppedUntil); err != nil {
 		return fmt.Errorf("postgres.UpdateDishAvailability.update: %w", writeError(notFound(err), errs.ErrInvalid))
 	}

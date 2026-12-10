@@ -32,6 +32,7 @@ type loginRequest struct {
 
 type dishRequest struct {
 	CategoryID    *int64                   `json:"category_id"`
+	Version 	  int64 `json:"version"`
 	Name          *string                  `json:"name"`
 	Description   *string                  `json:"description"`
 	PortionWeight *float64                 `json:"portion_weight"`
@@ -48,6 +49,7 @@ type dishIngredientRequest struct {
 
 type managedDishResponse struct {
 	dishResponse
+	Version        int64      `json:"version"`
 	StoppedUntil   *time.Time `json:"stopped_until"`
 	SignatureSince *time.Time `json:"signature_since"`
 }

@@ -17,6 +17,7 @@ type DishFilter struct {
 
 type Dish struct {
 	ID              int64
+	Version int64
 	CategoryID      *int64
 	Name            *string
 	Description     *string

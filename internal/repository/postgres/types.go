@@ -32,6 +32,7 @@ type allergenRow struct {
 
 type dishRow struct {
 	ID            int64    `db:"id"`
+	Version 	  int64    `db:"version"`
 	CategoryID    *int64   `db:"category_id"`
 	Name          *string  `db:"name"`
 	Description   *string  `db:"description"`

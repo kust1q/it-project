@@ -16,6 +16,7 @@ func (r dishRow) toEntity() entity.Dish {
 		IsSignature: &signature, IsArchived: r.IsArchived, StoppedUntil: r.StoppedUntil,
 		CreatedAt: r.CreatedAt, SignatureSince: r.SignatureSince,
 		Photos: []entity.Photo{}, Promotions: []entity.Promotion{},
+		Version: r.Version,
 	}
 }
 

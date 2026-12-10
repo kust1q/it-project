@@ -6,7 +6,12 @@ import (
 )
 
 func managedDish(d entity.Dish) managedDishResponse {
-	return managedDishResponse{dishResponse: toDishResponse(d), StoppedUntil: d.StoppedUntil, SignatureSince: d.SignatureSince}
+    return managedDishResponse{
+        dishResponse:   toDishResponse(d),
+        Version:        d.Version,
+        StoppedUntil:   d.StoppedUntil,
+        SignatureSince: d.SignatureSince,
+    }
 }
 
 func toManagedDishPageResponse(page entity.Page) managedDishPageResponse {
@@ -22,6 +27,7 @@ func (r dishRequest) dish() entity.Dish {
 		Price:         r.Price,
 		IsSignature:   r.IsSignature,
 		Nutrition:     r.Nutrition.nutrition(),
+		Version: r.Version,
 	}
 	if r.Ingredients != nil {
 		ingredients := make([]entity.DishIngredient, 0, len(*r.Ingredients))
