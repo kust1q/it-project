@@ -71,6 +71,11 @@ def main():
         fixtures.append(item_path)
         return item, item_path
 
+    def patch_dish(path, body, expected=200):
+        current = request(authenticated, "GET", path, 200)
+        payload = {**body, "version": current["version"]}
+        return request(authenticated, "PATCH", path, expected, payload)
+
     try:
         category, category_path = create("categories", {"name": prefix + "Category"})
         allergen, allergen_path = create("allergens", {"name": prefix + "Allergen"})
@@ -129,7 +134,7 @@ def main():
         }
         public_path = f"/api/v1/dishes/{dish['id']}"
         request(anonymous, "PATCH", dish_path, 401, {"nutrition": manual})
-        request(authenticated, "PATCH", dish_path, 200, {"nutrition": manual})
+        patch_dish(dish_path, {"nutrition": manual})
         require(
             request(anonymous, "GET", public_path, 200)["nutrition"] == manual,
             "Manual nutrition was not published",
@@ -139,21 +144,17 @@ def main():
             request(anonymous, "GET", public_path, 200)["nutrition"] == manual,
             "Ingredient edit changed manual nutrition",
         )
-        request(
-            authenticated,
-            "PATCH",
+        patch_dish(
             dish_path,
-            400,
             {"price": 999, "nutrition": {"is_manual": True, "calories": 1}},
+            expected=400,
         )
         unchanged = request(authenticated, "GET", dish_path, 200)
         require(
             unchanged["price"] == 300 and unchanged["nutrition"] == manual,
             "Invalid nutrition request changed the dish",
         )
-        request(
-            authenticated, "PATCH", dish_path, 200, {"nutrition": {"is_manual": False}}
-        )
+        patch_dish(dish_path, {"nutrition": {"is_manual": False}})
         automatic = request(authenticated, "GET", dish_path, 200)
         require(
             automatic["nutrition"]
@@ -173,7 +174,7 @@ def main():
             "manual_nutrition" not in request(anonymous, "GET", public_path, 200),
             "Saved manual settings were exposed to visitors",
         )
-        request(authenticated, "PATCH", dish_path, 200, {"ingredients": []})
+        patch_dish(dish_path, {"ingredients": []})
         cleared = request(authenticated, "GET", dish_path, 200)
         require(cleared["ingredients"] == [], "Dish composition was not cleared")
         require(
@@ -187,13 +188,7 @@ def main():
             },
             "Empty composition did not produce zero nutrition",
         )
-        request(
-            authenticated,
-            "PATCH",
-            dish_path,
-            200,
-            {"nutrition": automatic["manual_nutrition"]},
-        )
+        patch_dish(dish_path, {"nutrition": automatic["manual_nutrition"]})
         require(
             request(anonymous, "GET", public_path, 200)["nutrition"] == manual,
             "Previously saved manual values could not be restored",

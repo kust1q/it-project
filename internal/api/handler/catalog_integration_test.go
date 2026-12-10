@@ -58,6 +58,32 @@ func (s *catalogTestPhotoStorage) Delete(_ context.Context, key string) error {
 	return nil
 }
 
+func withDishVersion(t *testing.T, card *httptest.ResponseRecorder, body string) string {
+	t.Helper()
+
+	var dish struct {
+		Version int64 `json:"version"`
+	}
+	if err := json.Unmarshal(card.Body.Bytes(), &dish); err != nil {
+		t.Fatalf("decode admin dish: %v", err)
+	}
+	if dish.Version < 1 {
+		t.Fatalf("admin dish returned invalid version: %d", dish.Version)
+	}
+
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(body), &fields); err != nil || fields == nil {
+		t.Fatalf("expected a JSON object for dish PATCH, got %q", body)
+	}
+	fields["version"] = json.RawMessage(fmt.Sprintf("%d", dish.Version))
+
+	data, err := json.Marshal(fields)
+	if err != nil {
+		t.Fatalf("encode dish PATCH: %v", err)
+	}
+	return string(data)
+}
+
 func TestCatalogAdminIntegration(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
@@ -330,6 +356,11 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	body := fmt.Sprintf(`{"category_id":%d,"name":%q,"portion_weight":200,"price":300,"ingredients":[{"ingredient_id":%d,"weight":100},{"ingredient_id":%d,"weight":100}]}`, category.ID, prefix+"Dish", i.ID, j.ID)
 	decode(request("POST", base+"/dishes", body, 201, true), &dishResult)
 	dp := pathID("dishes", dishResult.ID)
+	patchDish := func(body string, want int) *httptest.ResponseRecorder {
+		t.Helper()
+		card := request("GET", dp, "", 200, true)
+		return request("PATCH", dp, withDishVersion(t, card, body), want, true)
+	}
 	checkDish := func(path string, auth bool, cal, protein, fat, carbs float64, nIngredients int, ids ...int64) {
 		t.Helper()
 		var d dishResponse
@@ -382,30 +413,30 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	if publicDish.Allergens == nil || len(*publicDish.Allergens) != 1 || (*publicDish.Allergens)[0].Name != prefix+"Renamed" {
 		t.Fatalf("stale allergen: %v", publicDish.Allergens)
 	}
-	request("PATCH", dp, `{"price":350}`, 200, true)
+	patchDish(`{"price":350}`, 200)
 	checkDish(dp, true, 250, 25, 12, 45, 2, a.ID)
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200)
 	checkDish(dp, true, 100, 7.5, 3.5, 12.5, 1)
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50},{"ingredient_id":%d,"weight":100}]}`, i.ID, j.ID), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50},{"ingredient_id":%d,"weight":100}]}`, i.ID, j.ID), 200)
 	checkDish(dp, true, 150, 17.5, 8.5, 32.5, 2, a.ID)
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200)
 	count = auditCount()
-	checkCode(request("PATCH", dp, fmt.Sprintf(`{"price":999,"ingredients":[{"ingredient_id":%d,"weight":1}]}`, absent), 400, true), "invalid_request")
+	checkCode(patchDish(fmt.Sprintf(`{"price":999,"ingredients":[{"ingredient_id":%d,"weight":1}]}`, absent), 400), "invalid_request")
 	for _, body := range []string{`{"ingredients":null}`, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":0}]}`, i.ID), fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":0.001}]}`, i.ID), fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":1},{"ingredient_id":%d,"weight":2}]}`, i.ID, i.ID)} {
-		request("PATCH", dp, body, 400, true)
+		patchDish(body, 400)
 	}
 	var price float64
 	if err := db.GetContext(ctx, &price, `SELECT price FROM dishes WHERE id=$1`, dishResult.ID); err != nil || price != 350 || auditCount() != count {
 		t.Fatalf("dish rollback failed: price=%v err=%v", price, err)
 	}
 	checkDish(dp, true, 100, 7.5, 3.5, 12.5, 1)
-	request("PATCH", dp, `{"ingredients":[]}`, 200, true)
+	patchDish(`{"ingredients":[]}`, 200)
 	var d dishResponse
 	decode(request("GET", dp, "", 200, true), &d)
 	if d.Ingredients == nil || len(*d.Ingredients) != 0 {
 		t.Fatalf("composition not cleared: %+v", d)
 	}
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":10}]}`, i.ID), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":10}]}`, i.ID), 200)
 	listContainsDish := func(status string, want bool) {
 		t.Helper()
 		path := fmt.Sprintf("%s/dishes?category_id=%d&search=%s&status=%s", base, category.ID, url.QueryEscape(prefix), status)
@@ -432,7 +463,7 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	listContainsDish("active", false)
 	checkCode(request("DELETE", ip, "", 409, true), "ingredient_in_use")
 	checkCode(request("DELETE", pathID("categories", category.ID), "", 409, true), "category_in_use")
-	request("PATCH", dp, `{"ingredients":[]}`, 200, true)
+	patchDish(`{"ingredients":[]}`, 200)
 	request("DELETE", ip, "", 204, true)
 	request("DELETE", pathID("ingredients", j.ID), "", 204, true)
 	checkCode(request("GET", ip, "", 404, true), "not_found")
