@@ -254,3 +254,56 @@ func (r *PostgresRepository) GetAllergenPrevalenceReport(
 
 	return items, nil
 }
+
+func (r *PostgresRepository) GetIngredientUsageReport(
+	ctx context.Context,
+	filter entity.IngredientUsageFilter,
+) ([]entity.IngredientUsageItem, error) {
+	const query = `
+		SELECT ingredient_id, ingredient_name,
+		       dish_count, dishes
+		FROM report_ingredient_usage(
+		    $1::bigint, $2::bigint, $3::boolean
+		)
+		ORDER BY ingredient_name, ingredient_id`
+
+	rows, err := r.db.QueryContext(ctx, query,
+		filter.CategoryID,
+		filter.IngredientID,
+		filter.OnlyUnused,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("postgres.GetIngredientUsageReport.query: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]entity.IngredientUsageItem, 0)
+
+	for rows.Next() {
+		var item entity.IngredientUsageItem
+		var dishesJSON []byte
+
+		if err := rows.Scan(
+			&item.IngredientID,
+			&item.IngredientName,
+			&item.DishCount,
+			&dishesJSON,
+		); err != nil {
+			return nil, fmt.Errorf("postgres.GetIngredientUsageReport.scan: %w", err)
+		}
+
+		var dishes []ingredientUsageDishRow
+		if err := json.Unmarshal(dishesJSON, &dishes); err != nil {
+			return nil, fmt.Errorf("postgres.GetIngredientUsageReport.dishes: %w", err)
+		}
+
+		item.Dishes = convertSlice(dishes, ingredientUsageDishRow.toEntity)
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("postgres.GetIngredientUsageReport.rows: %w", err)
+	}
+
+	return items, nil
+}

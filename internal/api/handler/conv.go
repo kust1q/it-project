@@ -332,3 +332,31 @@ func toAllergenPrevalenceReportResponse(
 		Items: convertSlice(items, toAllergenPrevalenceItemResponse),
 	}
 }
+
+func toIngredientUsageDishResponse(
+	dish entity.IngredientUsageDish,
+) ingredientUsageDishResponse {
+	return ingredientUsageDishResponse{
+		ID:   dish.ID,
+		Name: dish.Name,
+	}
+}
+
+func toIngredientUsageItemResponse(
+	item entity.IngredientUsageItem,
+) ingredientUsageItemResponse {
+	return ingredientUsageItemResponse{
+		IngredientID:   item.IngredientID,
+		IngredientName: item.IngredientName,
+		DishCount:      item.DishCount,
+		Dishes:         convertSlice(item.Dishes, toIngredientUsageDishResponse),
+	}
+}
+
+func toIngredientUsageReportResponse(
+	items []entity.IngredientUsageItem,
+) ingredientUsageReportResponse {
+	return ingredientUsageReportResponse{
+		Items: convertSlice(items, toIngredientUsageItemResponse),
+	}
+}

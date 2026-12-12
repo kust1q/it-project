@@ -51,3 +51,10 @@ func (r managedPromotionRow) toEntity() entity.Promotion {
 	copy(ids, r.DishIDs)
 	return entity.Promotion{ID: r.ID, Name: r.Name, DiscountPercent: r.DiscountPercent, StartsAt: r.StartsAt, EndsAt: r.EndsAt, IsEnabled: r.IsEnabled, AppliesToAll: r.AppliesToAll, DishIDs: ids}
 }
+
+func (r ingredientUsageDishRow) toEntity() entity.IngredientUsageDish {
+	return entity.IngredientUsageDish{
+		ID:   r.ID,
+		Name: r.Name,
+	}
+}

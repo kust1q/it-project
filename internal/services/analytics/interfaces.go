@@ -11,4 +11,5 @@ type Repository interface {
 	GetDishPopularityReport(context.Context, entity.DishPopularityFilter) ([]entity.DishPopularityItem, error)
 	GetMenuCompositionReport(context.Context, entity.MenuCompositionFilter) ([]entity.MenuCompositionItem, error)
 	GetAllergenPrevalenceReport(context.Context, entity.AllergenPrevalenceFilter) ([]entity.AllergenPrevalenceItem, error)
+	GetIngredientUsageReport(context.Context, entity.IngredientUsageFilter) ([]entity.IngredientUsageItem, error)
 }

@@ -352,3 +352,19 @@ type allergenPrevalenceItemResponse struct {
 type allergenPrevalenceReportResponse struct {
 	Items []allergenPrevalenceItemResponse `json:"items"`
 }
+
+type ingredientUsageDishResponse struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+}
+
+type ingredientUsageItemResponse struct {
+	IngredientID   int64                         `json:"ingredient_id"`
+	IngredientName string                        `json:"ingredient_name"`
+	DishCount      int64                         `json:"dish_count"`
+	Dishes         []ingredientUsageDishResponse `json:"dishes"`
+}
+
+type ingredientUsageReportResponse struct {
+	Items []ingredientUsageItemResponse `json:"items"`
+}

@@ -1,9 +1,10 @@
 package postgres
 
 import (
+	"time"
+
 	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
-	"time"
 )
 
 type PostgresRepository struct {
@@ -32,7 +33,7 @@ type allergenRow struct {
 
 type dishRow struct {
 	ID            int64    `db:"id"`
-	Version 	  int64    `db:"version"`
+	Version       int64    `db:"version"`
 	CategoryID    *int64   `db:"category_id"`
 	Name          *string  `db:"name"`
 	Description   *string  `db:"description"`
@@ -145,4 +146,9 @@ type managedPromotionRow struct {
 	promotionRow
 	AppliesToAll bool          `db:"applies_to_all"`
 	DishIDs      pq.Int64Array `db:"dish_ids"`
+}
+
+type ingredientUsageDishRow struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
 }

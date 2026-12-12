@@ -164,3 +164,45 @@ func (h *Handler) allergenPrevalenceReport(c *gin.Context) {
 
 	h.respond(c, toAllergenPrevalenceReportResponse(items), nil)
 }
+
+func (h *Handler) ingredientUsageReport(c *gin.Context) {
+	categoryID, ok := optionalReportInt64(c, "category_id")
+	if !ok {
+		return
+	}
+
+	ingredientID, ok := optionalReportInt64(c, "ingredient_id")
+	if !ok {
+		return
+	}
+
+	var onlyUnused bool
+	if raw, exists := c.GetQuery("only_unused"); exists {
+		switch raw {
+		case "true":
+			onlyUnused = true
+		case "false":
+			onlyUnused = false
+		default:
+			invalid(c)
+			return
+		}
+	}
+
+	filter := entity.IngredientUsageFilter{
+		CategoryID:   categoryID,
+		IngredientID: ingredientID,
+		OnlyUnused:   onlyUnused,
+	}
+
+	items, err := h.deps.Analytics.GetIngredientUsageReport(
+		c.Request.Context(),
+		filter,
+	)
+	if err != nil {
+		h.respond(c, nil, err)
+		return
+	}
+
+	h.respond(c, toIngredientUsageReportResponse(items), nil)
+}

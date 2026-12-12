@@ -303,3 +303,21 @@ type AllergenPrevalenceItem struct {
 	MenuDishCount    int64
 	DishSharePercent float64
 }
+
+type IngredientUsageFilter struct {
+	CategoryID   *int64
+	IngredientID *int64
+	OnlyUnused   bool
+}
+
+type IngredientUsageDish struct {
+	ID   int64
+	Name string
+}
+
+type IngredientUsageItem struct {
+	IngredientID   int64
+	IngredientName string
+	DishCount      int64
+	Dishes         []IngredientUsageDish
+}
