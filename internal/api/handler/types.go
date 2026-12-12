@@ -23,6 +23,7 @@ type Dependencies struct {
 	Ingredients IngredientService
 	Promotions  PromotionService
 	Media       MediaService
+	Analytics   AnalyticsService
 }
 
 type loginRequest struct {
@@ -32,7 +33,7 @@ type loginRequest struct {
 
 type dishRequest struct {
 	CategoryID    *int64                   `json:"category_id"`
-	Version 	  int64 `json:"version"`
+	Version       int64                    `json:"version"`
 	Name          *string                  `json:"name"`
 	Description   *string                  `json:"description"`
 	PortionWeight *float64                 `json:"portion_weight"`
@@ -284,4 +285,22 @@ type promotionPageResponse struct {
 	Items []managedPromotionResponse `json:"items"`
 	Page  int                        `json:"page"`
 	Limit int                        `json:"limit"`
+}
+
+type reportMetaResponse struct {
+	RefreshedAt time.Time `json:"refreshed_at"`
+}
+
+type dishViewsPeriodResponse struct {
+	PeriodStart        string   `json:"period_start"`
+	PeriodEnd          string   `json:"period_end"`
+	Views              int64    `json:"views"`
+	UniqueDishes       int64    `json:"unique_dishes"`
+	ViewsChange        *int64   `json:"views_change"`
+	ViewsChangePercent *float64 `json:"views_change_percent"`
+}
+
+type dishViewsReportResponse struct {
+	Meta    reportMetaResponse        `json:"meta"`
+	Periods []dishViewsPeriodResponse `json:"periods"`
 }

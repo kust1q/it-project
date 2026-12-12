@@ -17,7 +17,7 @@ type DishFilter struct {
 
 type Dish struct {
 	ID              int64
-	Version int64
+	Version         int64
 	CategoryID      *int64
 	Name            *string
 	Description     *string
@@ -223,4 +223,25 @@ type PromotionFilter struct {
 type PromotionPage struct {
 	Items       []Promotion
 	Page, Limit int
+}
+
+type DishViewsFilter struct {
+	From   time.Time
+	To     time.Time
+	Grain  string
+	DishID *int64
+}
+
+type DishViewsPeriod struct {
+	Start         time.Time
+	End           time.Time
+	Views         int64
+	UniqueDishes  int64
+	Change        *int64
+	ChangePercent *float64
+}
+
+type DishViewsReport struct {
+	Periods     []DishViewsPeriod
+	RefreshedAt time.Time
 }

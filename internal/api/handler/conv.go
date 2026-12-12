@@ -2,16 +2,18 @@ package handler
 
 import (
 	"fmt"
+	"time"
+
 	"project/internal/domain/entity"
 )
 
 func managedDish(d entity.Dish) managedDishResponse {
-    return managedDishResponse{
-        dishResponse:   toDishResponse(d),
-        Version:        d.Version,
-        StoppedUntil:   d.StoppedUntil,
-        SignatureSince: d.SignatureSince,
-    }
+	return managedDishResponse{
+		dishResponse:   toDishResponse(d),
+		Version:        d.Version,
+		StoppedUntil:   d.StoppedUntil,
+		SignatureSince: d.SignatureSince,
+	}
 }
 
 func toManagedDishPageResponse(page entity.Page) managedDishPageResponse {
@@ -27,7 +29,7 @@ func (r dishRequest) dish() entity.Dish {
 		Price:         r.Price,
 		IsSignature:   r.IsSignature,
 		Nutrition:     r.Nutrition.nutrition(),
-		Version: r.Version,
+		Version:       r.Version,
 	}
 	if r.Ingredients != nil {
 		ingredients := make([]entity.DishIngredient, 0, len(*r.Ingredients))
@@ -241,4 +243,20 @@ func toManagedPromotionResponse(p entity.Promotion) managedPromotionResponse {
 }
 func toPromotionPageResponse(p entity.PromotionPage) promotionPageResponse {
 	return promotionPageResponse{Items: convertSlice(p.Items, toManagedPromotionResponse), Page: p.Page, Limit: p.Limit}
+}
+
+func toDishViewsReportResponse(report entity.DishViewsReport) dishViewsReportResponse {
+	return dishViewsReportResponse{
+		Meta: reportMetaResponse{RefreshedAt: report.RefreshedAt.UTC()},
+		Periods: convertSlice(report.Periods, func(p entity.DishViewsPeriod) dishViewsPeriodResponse {
+			return dishViewsPeriodResponse{
+				PeriodStart:        p.Start.Format(time.DateOnly),
+				PeriodEnd:          p.End.Format(time.DateOnly),
+				Views:              p.Views,
+				UniqueDishes:       p.UniqueDishes,
+				ViewsChange:        p.Change,
+				ViewsChangePercent: p.ChangePercent,
+			}
+		}),
+	}
 }

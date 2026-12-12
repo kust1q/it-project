@@ -5,6 +5,7 @@ import (
 	"io"
 
 	"project/internal/domain/entity"
+	"project/internal/services/analytics"
 )
 
 type MenuService interface {
@@ -12,6 +13,10 @@ type MenuService interface {
 	Category(context.Context, int64) (entity.Category, error)
 	Dishes(context.Context, entity.DishFilter) (entity.Page, error)
 	Dish(context.Context, int64) (entity.Dish, error)
+}
+
+type AnalyticsService interface {
+	GetDishViewsReport(context.Context, analytics.DishViewsInput) (entity.DishViewsReport, error)
 }
 
 type ShowcaseService interface {

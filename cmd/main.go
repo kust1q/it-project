@@ -18,6 +18,7 @@ import (
 	"project/internal/repository/postgres"
 	"project/internal/repository/redis"
 	"project/internal/services/allergens"
+	"project/internal/services/analytics"
 	"project/internal/services/auth"
 	"project/internal/services/catalog"
 	"project/internal/services/ingredients"
@@ -85,6 +86,7 @@ func run(logger *slog.Logger) error {
 		Ingredients: ingredients.New(postgresRepo),
 		Promotions:  promotions.New(postgresRepo),
 		Media:       mediaService,
+		Analytics:   analytics.New(postgresRepo),
 	}, cfg.Admin, logger)
 
 	server := &http.Server{
