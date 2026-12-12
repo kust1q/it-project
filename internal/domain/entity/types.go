@@ -265,3 +265,26 @@ type DishPopularityItem struct {
 	RankPosition     int64
 	CategoryViews    *int64
 }
+
+type MenuCompositionFilter struct {
+	CategoryID  *int64
+	MinCalories *float64
+	MaxCalories *float64
+	AllergenID  *int64
+	Status      string
+}
+
+type MenuCompositionItem struct {
+	DishID        int64
+	DishName      string
+	CategoryID    int64
+	CategoryName  string
+	PortionWeight float64
+	Calories      float64
+	Protein       float64
+	Fat           float64
+	Carbohydrates float64
+	IsManual      bool
+	DishStatus    string
+	Allergens     []Allergen
+}

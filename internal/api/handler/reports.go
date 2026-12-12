@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"project/internal/domain/entity"
 	"project/internal/services/analytics"
 )
 
@@ -77,4 +78,60 @@ func (h *Handler) dishPopularityReport(c *gin.Context) {
 	}
 
 	h.respond(c, toDishPopularityReportResponse(items), nil)
+}
+
+func optionalReportFloat64(c *gin.Context, name string) (*float64, bool) {
+	raw, exists := c.GetQuery(name)
+	if !exists {
+		return nil, true
+	}
+
+	value, err := strconv.ParseFloat(raw, 64)
+	if err != nil {
+		invalid(c)
+		return nil, false
+	}
+
+	return &value, true
+}
+
+func (h *Handler) menuCompositionReport(c *gin.Context) {
+	categoryID, ok := optionalReportInt64(c, "category_id")
+	if !ok {
+		return
+	}
+
+	allergenID, ok := optionalReportInt64(c, "allergen_id")
+	if !ok {
+		return
+	}
+
+	minCalories, ok := optionalReportFloat64(c, "min_calories")
+	if !ok {
+		return
+	}
+
+	maxCalories, ok := optionalReportFloat64(c, "max_calories")
+	if !ok {
+		return
+	}
+
+	filter := entity.MenuCompositionFilter{
+		CategoryID:  categoryID,
+		AllergenID:  allergenID,
+		MinCalories: minCalories,
+		MaxCalories: maxCalories,
+		Status:      c.Query("status"),
+	}
+
+	items, err := h.deps.Analytics.GetMenuCompositionReport(
+		c.Request.Context(),
+		filter,
+	)
+	if err != nil {
+		h.respond(c, nil, err)
+		return
+	}
+
+	h.respond(c, toMenuCompositionReportResponse(items), nil)
 }

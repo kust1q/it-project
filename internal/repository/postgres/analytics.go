@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -130,6 +131,76 @@ func (r *PostgresRepository) GetDishPopularityReport(
 
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("postgres.GetDishPopularityReport.rows: %w", err)
+	}
+
+	return items, nil
+}
+
+func (r *PostgresRepository) GetMenuCompositionReport(
+	ctx context.Context,
+	filter entity.MenuCompositionFilter,
+) ([]entity.MenuCompositionItem, error) {
+	const query = `
+		SELECT dish_id, dish_name,
+		       category_id, category_name,
+		       portion_weight, calories,
+		       protein, fat, carbohydrates,
+		       is_manual, dish_status, allergens
+		FROM report_menu_composition(
+		    $1::bigint,
+		    $2::numeric,
+		    $3::numeric,
+		    $4::bigint,
+		    $5::text
+		)
+		ORDER BY category_name, dish_name, dish_id`
+
+	rows, err := r.db.QueryContext(ctx, query,
+		filter.CategoryID,
+		filter.MinCalories,
+		filter.MaxCalories,
+		filter.AllergenID,
+		filter.Status,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("postgres.GetMenuCompositionReport.query: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]entity.MenuCompositionItem, 0)
+
+	for rows.Next() {
+		var item entity.MenuCompositionItem
+		var allergensJSON []byte
+
+		if err := rows.Scan(
+			&item.DishID,
+			&item.DishName,
+			&item.CategoryID,
+			&item.CategoryName,
+			&item.PortionWeight,
+			&item.Calories,
+			&item.Protein,
+			&item.Fat,
+			&item.Carbohydrates,
+			&item.IsManual,
+			&item.DishStatus,
+			&allergensJSON,
+		); err != nil {
+			return nil, fmt.Errorf("postgres.GetMenuCompositionReport.scan: %w", err)
+		}
+
+		var allergens []allergenRow
+		if err := json.Unmarshal(allergensJSON, &allergens); err != nil {
+			return nil, fmt.Errorf("postgres.GetMenuCompositionReport.allergens: %w", err)
+		}
+
+		item.Allergens = convertSlice(allergens, allergenRow.toEntity)
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("postgres.GetMenuCompositionReport.rows: %w", err)
 	}
 
 	return items, nil

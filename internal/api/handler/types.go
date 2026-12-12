@@ -320,3 +320,22 @@ type dishPopularityItemResponse struct {
 type dishPopularityReportResponse struct {
 	Items []dishPopularityItemResponse `json:"items"`
 }
+
+type menuCompositionItemResponse struct {
+	DishID        int64              `json:"dish_id"`
+	DishName      string             `json:"dish_name"`
+	CategoryID    int64              `json:"category_id"`
+	CategoryName  string             `json:"category_name"`
+	PortionWeight float64            `json:"portion_weight"`
+	Calories      float64            `json:"calories"`
+	Protein       float64            `json:"protein"`
+	Fat           float64            `json:"fat"`
+	Carbohydrates float64            `json:"carbohydrates"`
+	IsManual      bool               `json:"is_manual"`
+	DishStatus    string             `json:"dish_status"`
+	Allergens     []allergenResponse `json:"allergens"`
+}
+
+type menuCompositionReportResponse struct {
+	Items []menuCompositionItemResponse `json:"items"`
+}

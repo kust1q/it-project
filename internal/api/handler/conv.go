@@ -284,3 +284,30 @@ func toDishPopularityReportResponse(
 		Items: convertSlice(items, toDishPopularityItemResponse),
 	}
 }
+
+func toMenuCompositionItemResponse(
+	item entity.MenuCompositionItem,
+) menuCompositionItemResponse {
+	return menuCompositionItemResponse{
+		DishID:        item.DishID,
+		DishName:      item.DishName,
+		CategoryID:    item.CategoryID,
+		CategoryName:  item.CategoryName,
+		PortionWeight: item.PortionWeight,
+		Calories:      item.Calories,
+		Protein:       item.Protein,
+		Fat:           item.Fat,
+		Carbohydrates: item.Carbohydrates,
+		IsManual:      item.IsManual,
+		DishStatus:    item.DishStatus,
+		Allergens:     convertSlice(item.Allergens, toAllergenResponse),
+	}
+}
+
+func toMenuCompositionReportResponse(
+	items []entity.MenuCompositionItem,
+) menuCompositionReportResponse {
+	return menuCompositionReportResponse{
+		Items: convertSlice(items, toMenuCompositionItemResponse),
+	}
+}
