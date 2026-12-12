@@ -5,12 +5,19 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"project/internal/api/reportexport"
 	"project/internal/domain/entity"
 	"project/internal/services/analytics"
 )
 
 func (h *Handler) dishViewsReport(c *gin.Context) {
+	format, ok := reportFormat(c)
+	if !ok {
+		return
+	}
+
 	query := c.Request.URL.Query()
+
 	input := analytics.DishViewsInput{
 		From:  query.Get("from"),
 		To:    query.Get("to"),
@@ -23,15 +30,28 @@ func (h *Handler) dishViewsReport(c *gin.Context) {
 			invalid(c)
 			return
 		}
+
 		input.DishID = &id
 	}
 
-	report, err := h.deps.Analytics.GetDishViewsReport(c.Request.Context(), input)
+	report, err := h.deps.Analytics.GetDishViewsReport(
+		c.Request.Context(),
+		input,
+	)
 	if err != nil {
 		h.respond(c, nil, err)
 		return
 	}
-	h.respond(c, toDishViewsReportResponse(report), nil)
+
+	response := toDishViewsReportResponse(report)
+
+	h.respondReport(
+		c,
+		format,
+		"views",
+		response,
+		response.exportTable,
+	)
 }
 
 func optionalReportInt64(c *gin.Context, name string) (*int64, bool) {
@@ -50,6 +70,11 @@ func optionalReportInt64(c *gin.Context, name string) (*int64, bool) {
 }
 
 func (h *Handler) dishPopularityReport(c *gin.Context) {
+	format, ok := reportFormat(c)
+	if !ok {
+		return
+	}
+
 	categoryID, ok := optionalReportInt64(c, "category_id")
 	if !ok {
 		return
@@ -77,7 +102,17 @@ func (h *Handler) dishPopularityReport(c *gin.Context) {
 		return
 	}
 
-	h.respond(c, toDishPopularityReportResponse(items), nil)
+	response := toDishPopularityReportResponse(items)
+
+	h.respondReport(
+		c,
+		format,
+		"popularity",
+		response,
+		func() (reportexport.Table, error) {
+			return response.exportTable(minCategoryViews != nil)
+		},
+	)
 }
 
 func optionalReportFloat64(c *gin.Context, name string) (*float64, bool) {
