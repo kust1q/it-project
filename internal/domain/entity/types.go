@@ -288,3 +288,18 @@ type MenuCompositionItem struct {
 	DishStatus    string
 	Allergens     []Allergen
 }
+
+type AllergenPrevalenceFilter struct {
+	CategoryID *int64
+	AllergenID *int64
+	Status     string
+}
+
+type AllergenPrevalenceItem struct {
+	AllergenID       int64
+	AllergenName     string
+	IngredientCount  int64
+	DishCount        int64
+	MenuDishCount    int64
+	DishSharePercent float64
+}

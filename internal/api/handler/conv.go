@@ -311,3 +311,24 @@ func toMenuCompositionReportResponse(
 		Items: convertSlice(items, toMenuCompositionItemResponse),
 	}
 }
+
+func toAllergenPrevalenceItemResponse(
+	item entity.AllergenPrevalenceItem,
+) allergenPrevalenceItemResponse {
+	return allergenPrevalenceItemResponse{
+		AllergenID:       item.AllergenID,
+		AllergenName:     item.AllergenName,
+		IngredientCount:  item.IngredientCount,
+		DishCount:        item.DishCount,
+		MenuDishCount:    item.MenuDishCount,
+		DishSharePercent: item.DishSharePercent,
+	}
+}
+
+func toAllergenPrevalenceReportResponse(
+	items []entity.AllergenPrevalenceItem,
+) allergenPrevalenceReportResponse {
+	return allergenPrevalenceReportResponse{
+		Items: convertSlice(items, toAllergenPrevalenceItemResponse),
+	}
+}

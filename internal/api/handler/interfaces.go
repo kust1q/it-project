@@ -19,6 +19,7 @@ type AnalyticsService interface {
 	GetDishViewsReport(context.Context, analytics.DishViewsInput) (entity.DishViewsReport, error)
 	GetDishPopularityReport(context.Context, analytics.DishPopularityInput) ([]entity.DishPopularityItem, error)
 	GetMenuCompositionReport(context.Context, entity.MenuCompositionFilter) ([]entity.MenuCompositionItem, error)
+	GetAllergenPrevalenceReport(context.Context, entity.AllergenPrevalenceFilter) ([]entity.AllergenPrevalenceItem, error)
 }
 
 type ShowcaseService interface {

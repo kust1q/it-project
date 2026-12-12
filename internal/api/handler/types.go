@@ -339,3 +339,16 @@ type menuCompositionItemResponse struct {
 type menuCompositionReportResponse struct {
 	Items []menuCompositionItemResponse `json:"items"`
 }
+
+type allergenPrevalenceItemResponse struct {
+	AllergenID       int64   `json:"allergen_id"`
+	AllergenName     string  `json:"allergen_name"`
+	IngredientCount  int64   `json:"ingredient_count"`
+	DishCount        int64   `json:"dish_count"`
+	MenuDishCount    int64   `json:"menu_dish_count"`
+	DishSharePercent float64 `json:"dish_share_percent"`
+}
+
+type allergenPrevalenceReportResponse struct {
+	Items []allergenPrevalenceItemResponse `json:"items"`
+}

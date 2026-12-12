@@ -135,3 +135,32 @@ func (h *Handler) menuCompositionReport(c *gin.Context) {
 
 	h.respond(c, toMenuCompositionReportResponse(items), nil)
 }
+
+func (h *Handler) allergenPrevalenceReport(c *gin.Context) {
+	categoryID, ok := optionalReportInt64(c, "category_id")
+	if !ok {
+		return
+	}
+
+	allergenID, ok := optionalReportInt64(c, "allergen_id")
+	if !ok {
+		return
+	}
+
+	filter := entity.AllergenPrevalenceFilter{
+		CategoryID: categoryID,
+		AllergenID: allergenID,
+		Status:     c.Query("status"),
+	}
+
+	items, err := h.deps.Analytics.GetAllergenPrevalenceReport(
+		c.Request.Context(),
+		filter,
+	)
+	if err != nil {
+		h.respond(c, nil, err)
+		return
+	}
+
+	h.respond(c, toAllergenPrevalenceReportResponse(items), nil)
+}

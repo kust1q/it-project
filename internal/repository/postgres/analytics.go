@@ -205,3 +205,52 @@ func (r *PostgresRepository) GetMenuCompositionReport(
 
 	return items, nil
 }
+
+func (r *PostgresRepository) GetAllergenPrevalenceReport(
+	ctx context.Context,
+	filter entity.AllergenPrevalenceFilter,
+) ([]entity.AllergenPrevalenceItem, error) {
+	const query = `
+		SELECT allergen_id, allergen_name,
+		       ingredient_count, dish_count,
+		       menu_dish_count, dish_share_percent
+		FROM report_allergen_prevalence(
+		    $1::bigint, $2::text, $3::bigint
+		)
+		ORDER BY allergen_name, allergen_id`
+
+	rows, err := r.db.QueryContext(ctx, query,
+		filter.CategoryID,
+		filter.Status,
+		filter.AllergenID,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("postgres.GetAllergenPrevalenceReport.query: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]entity.AllergenPrevalenceItem, 0)
+
+	for rows.Next() {
+		var item entity.AllergenPrevalenceItem
+
+		if err := rows.Scan(
+			&item.AllergenID,
+			&item.AllergenName,
+			&item.IngredientCount,
+			&item.DishCount,
+			&item.MenuDishCount,
+			&item.DishSharePercent,
+		); err != nil {
+			return nil, fmt.Errorf("postgres.GetAllergenPrevalenceReport.scan: %w", err)
+		}
+
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("postgres.GetAllergenPrevalenceReport.rows: %w", err)
+	}
+
+	return items, nil
+}
