@@ -60,3 +60,77 @@ func (r *PostgresRepository) GetDishViewsReport(
 
 	return report, nil
 }
+
+func (r *PostgresRepository) GetDishPopularityReport(
+	ctx context.Context,
+	filter entity.DishPopularityFilter,
+) ([]entity.DishPopularityItem, error) {
+	const overallQuery = `
+		SELECT dish_id, dish_name,
+		       category_id, category_name,
+		       dish_status, views,
+		       view_share_percent, rank_position,
+		       NULL::bigint AS category_views
+		FROM report_dish_popularity(
+		    $1::timestamptz, $2::timestamptz,
+		    $3::bigint, $4::text
+		)
+		ORDER BY rank_position, dish_id`
+
+	const categoryQuery = `
+		SELECT dish_id, dish_name,
+		       category_id, category_name,
+		       dish_status, views,
+		       category_share_percent, rank_in_category,
+		       category_views::bigint
+		FROM report_category_popularity(
+		    $1::timestamptz, $2::timestamptz,
+		    $5::bigint, $3::bigint, $4::text
+		)
+		ORDER BY category_name, category_id,
+		         rank_in_category, dish_id`
+
+	query := overallQuery
+	args := []any{
+		filter.From,
+		filter.ToExclusive,
+		filter.CategoryID,
+		filter.Status,
+	}
+
+	if filter.MinCategoryViews != nil {
+		query = categoryQuery
+		args = append(args, *filter.MinCategoryViews)
+	}
+
+	rows, err := r.db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, fmt.Errorf("postgres.GetDishPopularityReport.query: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]entity.DishPopularityItem, 0)
+	for rows.Next() {
+		var item entity.DishPopularityItem
+		if err := rows.Scan(
+			&item.DishID,
+			&item.DishName,
+			&item.CategoryID,
+			&item.CategoryName,
+			&item.DishStatus,
+			&item.Views,
+			&item.ViewSharePercent,
+			&item.RankPosition,
+			&item.CategoryViews,
+		); err != nil {
+			return nil, fmt.Errorf("postgres.GetDishPopularityReport.scan: %w", err)
+		}
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("postgres.GetDishPopularityReport.rows: %w", err)
+	}
+
+	return items, nil
+}

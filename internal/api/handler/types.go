@@ -304,3 +304,19 @@ type dishViewsReportResponse struct {
 	Meta    reportMetaResponse        `json:"meta"`
 	Periods []dishViewsPeriodResponse `json:"periods"`
 }
+
+type dishPopularityItemResponse struct {
+	DishID           int64   `json:"dish_id"`
+	DishName         string  `json:"dish_name"`
+	CategoryID       *int64  `json:"category_id"`
+	CategoryName     *string `json:"category_name"`
+	DishStatus       string  `json:"dish_status"`
+	Views            int64   `json:"views"`
+	ViewSharePercent float64 `json:"view_share_percent"`
+	RankPosition     int64   `json:"rank_position"`
+	CategoryViews    *int64  `json:"category_views,omitempty"`
+}
+
+type dishPopularityReportResponse struct {
+	Items []dishPopularityItemResponse `json:"items"`
+}

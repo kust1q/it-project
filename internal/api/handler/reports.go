@@ -32,3 +32,49 @@ func (h *Handler) dishViewsReport(c *gin.Context) {
 	}
 	h.respond(c, toDishViewsReportResponse(report), nil)
 }
+
+func optionalReportInt64(c *gin.Context, name string) (*int64, bool) {
+	raw, exists := c.GetQuery(name)
+	if !exists {
+		return nil, true
+	}
+
+	value, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil {
+		invalid(c)
+		return nil, false
+	}
+
+	return &value, true
+}
+
+func (h *Handler) dishPopularityReport(c *gin.Context) {
+	categoryID, ok := optionalReportInt64(c, "category_id")
+	if !ok {
+		return
+	}
+
+	minCategoryViews, ok := optionalReportInt64(c, "min_category_views")
+	if !ok {
+		return
+	}
+
+	input := analytics.DishPopularityInput{
+		From:             c.Query("from"),
+		To:               c.Query("to"),
+		CategoryID:       categoryID,
+		Status:           c.Query("status"),
+		MinCategoryViews: minCategoryViews,
+	}
+
+	items, err := h.deps.Analytics.GetDishPopularityReport(
+		c.Request.Context(),
+		input,
+	)
+	if err != nil {
+		h.respond(c, nil, err)
+		return
+	}
+
+	h.respond(c, toDishPopularityReportResponse(items), nil)
+}

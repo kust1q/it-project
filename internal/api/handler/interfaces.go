@@ -17,6 +17,7 @@ type MenuService interface {
 
 type AnalyticsService interface {
 	GetDishViewsReport(context.Context, analytics.DishViewsInput) (entity.DishViewsReport, error)
+	GetDishPopularityReport(context.Context, analytics.DishPopularityInput) ([]entity.DishPopularityItem, error)
 }
 
 type ShowcaseService interface {

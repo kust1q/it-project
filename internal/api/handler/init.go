@@ -32,6 +32,7 @@ func (h *Handler) InitRouters() *gin.Engine {
 	admin.GET("/me", h.me)
 	admin.POST("/logout", h.logout)
 	admin.GET("/reports/views", h.dishViewsReport)
+	admin.GET("/reports/popularity", h.dishPopularityReport)
 
 	admin.GET("/categories", h.listCategories)
 	admin.GET("/categories/:id", h.getCategory)

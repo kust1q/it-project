@@ -10,3 +10,11 @@ type DishViewsInput struct {
 	Grain  string
 	DishID *int64
 }
+
+type DishPopularityInput struct {
+	From             string
+	To               string
+	CategoryID       *int64
+	Status           string
+	MinCategoryViews *int64
+}

@@ -260,3 +260,27 @@ func toDishViewsReportResponse(report entity.DishViewsReport) dishViewsReportRes
 		}),
 	}
 }
+
+func toDishPopularityItemResponse(
+	item entity.DishPopularityItem,
+) dishPopularityItemResponse {
+	return dishPopularityItemResponse{
+		DishID:           item.DishID,
+		DishName:         item.DishName,
+		CategoryID:       item.CategoryID,
+		CategoryName:     item.CategoryName,
+		DishStatus:       item.DishStatus,
+		Views:            item.Views,
+		ViewSharePercent: item.ViewSharePercent,
+		RankPosition:     item.RankPosition,
+		CategoryViews:    item.CategoryViews,
+	}
+}
+
+func toDishPopularityReportResponse(
+	items []entity.DishPopularityItem,
+) dishPopularityReportResponse {
+	return dishPopularityReportResponse{
+		Items: convertSlice(items, toDishPopularityItemResponse),
+	}
+}

@@ -245,3 +245,23 @@ type DishViewsReport struct {
 	Periods     []DishViewsPeriod
 	RefreshedAt time.Time
 }
+
+type DishPopularityFilter struct {
+	From             time.Time
+	ToExclusive      time.Time
+	CategoryID       *int64
+	Status           string
+	MinCategoryViews *int64
+}
+
+type DishPopularityItem struct {
+	DishID           int64
+	DishName         string
+	CategoryID       *int64
+	CategoryName     *string
+	DishStatus       string
+	Views            int64
+	ViewSharePercent float64
+	RankPosition     int64
+	CategoryViews    *int64
+}
