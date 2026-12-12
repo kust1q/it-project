@@ -227,6 +227,11 @@ func (h *Handler) allergenPrevalenceReport(c *gin.Context) {
 }
 
 func (h *Handler) ingredientUsageReport(c *gin.Context) {
+	format, ok := reportFormat(c)
+	if !ok {
+		return
+	}
+
 	categoryID, ok := optionalReportInt64(c, "category_id")
 	if !ok {
 		return
@@ -265,10 +270,23 @@ func (h *Handler) ingredientUsageReport(c *gin.Context) {
 		return
 	}
 
-	h.respond(c, toIngredientUsageReportResponse(items), nil)
+	response := toIngredientUsageReportResponse(items)
+
+	h.respondReport(
+		c,
+		format,
+		"ingredients",
+		response,
+		response.exportTable,
+	)
 }
 
 func (h *Handler) changeHistoryReport(c *gin.Context) {
+	format, ok := reportFormat(c)
+	if !ok {
+		return
+	}
+
 	adminID, ok := optionalReportInt64(c, "admin_id")
 	if !ok {
 		return
@@ -304,5 +322,13 @@ func (h *Handler) changeHistoryReport(c *gin.Context) {
 		return
 	}
 
-	h.respond(c, toChangeHistoryReportResponse(items, page, limit), nil)
+	response := toChangeHistoryReportResponse(items, page, limit)
+
+	h.respondReport(
+		c,
+		format,
+		"audit",
+		response,
+		response.exportTable,
+	)
 }

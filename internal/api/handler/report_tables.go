@@ -167,3 +167,90 @@ func (report allergenPrevalenceReportResponse) exportTable() (reportexport.Table
 
 	return table, nil
 }
+
+func (report ingredientUsageReportResponse) exportTable() (reportexport.Table, error) {
+	table := reportexport.Table{
+		Headers: []string{
+			"ID ингредиента",
+			"Название ингредиента",
+			"Количество блюд",
+			"Блюда (JSON)",
+		},
+		Rows: make([][]any, 0, len(report.Items)),
+	}
+
+	for _, item := range report.Items {
+		dishes, err := json.Marshal(item.Dishes)
+		if err != nil {
+			return reportexport.Table{}, fmt.Errorf(
+				"ingredient usage dishes for ingredient %d: %w",
+				item.IngredientID,
+				err,
+			)
+		}
+
+		table.Rows = append(table.Rows, []any{
+			item.IngredientID,
+			item.IngredientName,
+			item.DishCount,
+			string(dishes),
+		})
+	}
+
+	return table, nil
+}
+
+func (report changeHistoryReportResponse) exportTable() (reportexport.Table, error) {
+	table := reportexport.Table{
+		Headers: []string{
+			"ID записи аудита",
+			"Дата изменения (UTC)",
+			"ID администратора",
+			"Логин администратора",
+			"Тип сущности",
+			"ID сущности",
+			"Операция",
+			"Данные до изменения (JSON)",
+			"Данные после изменения (JSON)",
+			"Страница",
+			"Размер страницы",
+		},
+		Rows: make([][]any, 0, len(report.Items)),
+	}
+
+	for _, item := range report.Items {
+		oldData, err := json.Marshal(item.OldData)
+		if err != nil {
+			return reportexport.Table{}, fmt.Errorf(
+				"audit old data for record %d: %w",
+				item.AuditID,
+				err,
+			)
+		}
+
+		newData, err := json.Marshal(item.NewData)
+		if err != nil {
+			return reportexport.Table{}, fmt.Errorf(
+				"audit new data for record %d: %w",
+				item.AuditID,
+				err,
+			)
+		}
+
+		table.Rows = append(table.Rows, []any{
+			item.AuditID,
+			item.ChangedAt.UTC().Format(time.RFC3339Nano),
+			reportCell(item.AdminID),
+			reportCell(item.AdminLogin),
+			item.EntityType,
+			item.EntityID,
+			item.Operation,
+			string(oldData),
+			string(newData),
+			report.Page,
+			report.Limit,
+		})
+	}
+
+	return table, nil
+}
