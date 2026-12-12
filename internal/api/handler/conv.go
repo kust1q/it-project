@@ -360,3 +360,30 @@ func toIngredientUsageReportResponse(
 		Items: convertSlice(items, toIngredientUsageItemResponse),
 	}
 }
+
+func toChangeHistoryItemResponse(
+	item entity.ChangeHistoryItem,
+) changeHistoryItemResponse {
+	return changeHistoryItemResponse{
+		AuditID:    item.AuditID,
+		ChangedAt:  item.ChangedAt.UTC(),
+		AdminID:    item.AdminID,
+		AdminLogin: item.AdminLogin,
+		EntityType: item.EntityType,
+		EntityID:   item.EntityID,
+		Operation:  item.Operation,
+		OldData:    item.OldData,
+		NewData:    item.NewData,
+	}
+}
+
+func toChangeHistoryReportResponse(
+	items []entity.ChangeHistoryItem,
+	page, limit int,
+) changeHistoryReportResponse {
+	return changeHistoryReportResponse{
+		Items: convertSlice(items, toChangeHistoryItemResponse),
+		Page:  page,
+		Limit: limit,
+	}
+}

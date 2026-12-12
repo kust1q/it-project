@@ -206,3 +206,42 @@ func (h *Handler) ingredientUsageReport(c *gin.Context) {
 
 	h.respond(c, toIngredientUsageReportResponse(items), nil)
 }
+
+func (h *Handler) changeHistoryReport(c *gin.Context) {
+	adminID, ok := optionalReportInt64(c, "admin_id")
+	if !ok {
+		return
+	}
+
+	entityID, ok := optionalReportInt64(c, "entity_id")
+	if !ok {
+		return
+	}
+
+	page, limit, ok := pagination(c)
+	if !ok {
+		return
+	}
+
+	input := analytics.ChangeHistoryInput{
+		From:       c.Query("from"),
+		To:         c.Query("to"),
+		AdminID:    adminID,
+		EntityType: c.Query("entity_type"),
+		EntityID:   entityID,
+		Operation:  c.Query("operation"),
+		Page:       page,
+		Limit:      limit,
+	}
+
+	items, err := h.deps.Analytics.GetChangeHistoryReport(
+		c.Request.Context(),
+		input,
+	)
+	if err != nil {
+		h.respond(c, nil, err)
+		return
+	}
+
+	h.respond(c, toChangeHistoryReportResponse(items, page, limit), nil)
+}

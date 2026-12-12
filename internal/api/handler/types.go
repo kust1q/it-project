@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"encoding/json"
 	"log/slog"
 	"time"
 
@@ -367,4 +368,22 @@ type ingredientUsageItemResponse struct {
 
 type ingredientUsageReportResponse struct {
 	Items []ingredientUsageItemResponse `json:"items"`
+}
+
+type changeHistoryItemResponse struct {
+	AuditID    int64           `json:"audit_id"`
+	ChangedAt  time.Time       `json:"changed_at"`
+	AdminID    *int64          `json:"admin_id"`
+	AdminLogin *string         `json:"admin_login"`
+	EntityType string          `json:"entity_type"`
+	EntityID   int64           `json:"entity_id"`
+	Operation  string          `json:"operation"`
+	OldData    json.RawMessage `json:"old_data"`
+	NewData    json.RawMessage `json:"new_data"`
+}
+
+type changeHistoryReportResponse struct {
+	Items []changeHistoryItemResponse `json:"items"`
+	Page  int                         `json:"page"`
+	Limit int                         `json:"limit"`
 }

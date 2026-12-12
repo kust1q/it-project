@@ -18,3 +18,14 @@ type DishPopularityInput struct {
 	Status           string
 	MinCategoryViews *int64
 }
+
+type ChangeHistoryInput struct {
+	From       string
+	To         string
+	AdminID    *int64
+	EntityType string
+	EntityID   *int64
+	Operation  string
+	Page       int
+	Limit      int
+}

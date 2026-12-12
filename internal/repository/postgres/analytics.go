@@ -307,3 +307,69 @@ func (r *PostgresRepository) GetIngredientUsageReport(
 
 	return items, nil
 }
+
+func (r *PostgresRepository) GetChangeHistoryReport(
+	ctx context.Context,
+	filter entity.ChangeHistoryFilter,
+) ([]entity.ChangeHistoryItem, error) {
+	const query = `
+		SELECT audit_id, changed_at,
+		       admin_id, admin_login,
+		       entity_type, entity_id,
+		       operation, old_data, new_data
+		FROM report_change_history(
+		    $1::timestamptz,
+		    $2::timestamptz,
+		    $3::bigint,
+		    NULLIF($4::text, ''),
+		    $5::bigint,
+		    NULLIF($6::text, '')
+		)
+		ORDER BY changed_at DESC, audit_id DESC
+		LIMIT $7 OFFSET $8`
+
+	offset := (filter.Page - 1) * filter.Limit
+
+	rows, err := r.db.QueryContext(ctx, query,
+		filter.From,
+		filter.ToExclusive,
+		filter.AdminID,
+		filter.EntityType,
+		filter.EntityID,
+		filter.Operation,
+		filter.Limit,
+		offset,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("postgres.GetChangeHistoryReport.query: %w", err)
+	}
+	defer rows.Close()
+
+	items := make([]entity.ChangeHistoryItem, 0)
+
+	for rows.Next() {
+		var item entity.ChangeHistoryItem
+
+		if err := rows.Scan(
+			&item.AuditID,
+			&item.ChangedAt,
+			&item.AdminID,
+			&item.AdminLogin,
+			&item.EntityType,
+			&item.EntityID,
+			&item.Operation,
+			&item.OldData,
+			&item.NewData,
+		); err != nil {
+			return nil, fmt.Errorf("postgres.GetChangeHistoryReport.scan: %w", err)
+		}
+
+		items = append(items, item)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("postgres.GetChangeHistoryReport.rows: %w", err)
+	}
+
+	return items, nil
+}

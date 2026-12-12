@@ -21,6 +21,7 @@ type AnalyticsService interface {
 	GetMenuCompositionReport(context.Context, entity.MenuCompositionFilter) ([]entity.MenuCompositionItem, error)
 	GetAllergenPrevalenceReport(context.Context, entity.AllergenPrevalenceFilter) ([]entity.AllergenPrevalenceItem, error)
 	GetIngredientUsageReport(context.Context, entity.IngredientUsageFilter) ([]entity.IngredientUsageItem, error)
+	GetChangeHistoryReport(context.Context, analytics.ChangeHistoryInput) ([]entity.ChangeHistoryItem, error)
 }
 
 type ShowcaseService interface {

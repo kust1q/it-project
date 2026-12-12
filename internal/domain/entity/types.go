@@ -321,3 +321,26 @@ type IngredientUsageItem struct {
 	DishCount      int64
 	Dishes         []IngredientUsageDish
 }
+
+type ChangeHistoryFilter struct {
+	From        time.Time
+	ToExclusive time.Time
+	AdminID     *int64
+	EntityType  string
+	EntityID    *int64
+	Operation   string
+	Page        int
+	Limit       int
+}
+
+type ChangeHistoryItem struct {
+	AuditID    int64
+	ChangedAt  time.Time
+	AdminID    *int64
+	AdminLogin *string
+	EntityType string
+	EntityID   int64
+	Operation  string
+	OldData    []byte
+	NewData    []byte
+}
