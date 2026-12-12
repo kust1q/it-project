@@ -131,6 +131,11 @@ func optionalReportFloat64(c *gin.Context, name string) (*float64, bool) {
 }
 
 func (h *Handler) menuCompositionReport(c *gin.Context) {
+	format, ok := reportFormat(c)
+	if !ok {
+		return
+	}
+
 	categoryID, ok := optionalReportInt64(c, "category_id")
 	if !ok {
 		return
@@ -168,10 +173,23 @@ func (h *Handler) menuCompositionReport(c *gin.Context) {
 		return
 	}
 
-	h.respond(c, toMenuCompositionReportResponse(items), nil)
+	response := toMenuCompositionReportResponse(items)
+
+	h.respondReport(
+		c,
+		format,
+		"menu-composition",
+		response,
+		response.exportTable,
+	)
 }
 
 func (h *Handler) allergenPrevalenceReport(c *gin.Context) {
+	format, ok := reportFormat(c)
+	if !ok {
+		return
+	}
+
 	categoryID, ok := optionalReportInt64(c, "category_id")
 	if !ok {
 		return
@@ -197,7 +215,15 @@ func (h *Handler) allergenPrevalenceReport(c *gin.Context) {
 		return
 	}
 
-	h.respond(c, toAllergenPrevalenceReportResponse(items), nil)
+	response := toAllergenPrevalenceReportResponse(items)
+
+	h.respondReport(
+		c,
+		format,
+		"allergens",
+		response,
+		response.exportTable,
+	)
 }
 
 func (h *Handler) ingredientUsageReport(c *gin.Context) {

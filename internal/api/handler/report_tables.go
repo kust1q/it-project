@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"encoding/json"
+	"fmt"
 	"time"
 
 	"project/internal/api/reportexport"
@@ -86,6 +88,81 @@ func (report dishPopularityReportResponse) exportTable(
 		}
 
 		table.Rows = append(table.Rows, row)
+	}
+
+	return table, nil
+}
+
+func (report menuCompositionReportResponse) exportTable() (reportexport.Table, error) {
+	table := reportexport.Table{
+		Headers: []string{
+			"ID блюда",
+			"Название блюда",
+			"ID категории",
+			"Название категории",
+			"Вес порции, г",
+			"Калорийность, ккал",
+			"Белки, г",
+			"Жиры, г",
+			"Углеводы, г",
+			"КБЖУ заданы вручную",
+			"Статус блюда",
+			"Аллергены (JSON)",
+		},
+		Rows: make([][]any, 0, len(report.Items)),
+	}
+
+	for _, item := range report.Items {
+		allergens, err := json.Marshal(item.Allergens)
+		if err != nil {
+			return reportexport.Table{}, fmt.Errorf(
+				"menu composition allergens for dish %d: %w",
+				item.DishID,
+				err,
+			)
+		}
+
+		table.Rows = append(table.Rows, []any{
+			item.DishID,
+			item.DishName,
+			item.CategoryID,
+			item.CategoryName,
+			item.PortionWeight,
+			item.Calories,
+			item.Protein,
+			item.Fat,
+			item.Carbohydrates,
+			item.IsManual,
+			item.DishStatus,
+			string(allergens),
+		})
+	}
+
+	return table, nil
+}
+
+func (report allergenPrevalenceReportResponse) exportTable() (reportexport.Table, error) {
+	table := reportexport.Table{
+		Headers: []string{
+			"ID аллергена",
+			"Название аллергена",
+			"Ингредиенты с аллергеном",
+			"Блюда с аллергеном",
+			"Всего блюд в выборке",
+			"Доля блюд с аллергеном, %",
+		},
+		Rows: make([][]any, 0, len(report.Items)),
+	}
+
+	for _, item := range report.Items {
+		table.Rows = append(table.Rows, []any{
+			item.AllergenID,
+			item.AllergenName,
+			item.IngredientCount,
+			item.DishCount,
+			item.MenuDishCount,
+			item.DishSharePercent,
+		})
 	}
 
 	return table, nil
