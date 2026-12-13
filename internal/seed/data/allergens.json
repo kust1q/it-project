@@ -1,0 +1,58 @@
+[
+  {
+    "code": "gluten",
+    "name": "Злаки с глютеном"
+  },
+  {
+    "code": "shell",
+    "name": "Ракообразные"
+  },
+  {
+    "code": "egg",
+    "name": "Яйца"
+  },
+  {
+    "code": "fish",
+    "name": "Рыба"
+  },
+  {
+    "code": "peanut",
+    "name": "Арахис"
+  },
+  {
+    "code": "soy",
+    "name": "Соя"
+  },
+  {
+    "code": "milk",
+    "name": "Молоко"
+  },
+  {
+    "code": "nuts",
+    "name": "Орехи"
+  },
+  {
+    "code": "celery",
+    "name": "Сельдерей"
+  },
+  {
+    "code": "mustard",
+    "name": "Горчица"
+  },
+  {
+    "code": "sesame",
+    "name": "Кунжут"
+  },
+  {
+    "code": "sulf",
+    "name": "Сульфиты"
+  },
+  {
+    "code": "lupin",
+    "name": "Люпин"
+  },
+  {
+    "code": "moll",
+    "name": "Моллюски"
+  }
+]

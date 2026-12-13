@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	"project/internal/seed"
 	"project/internal/services/dishrules"
 )
 
@@ -41,6 +42,9 @@ func run() error {
 		return fmt.Errorf("seed.run.arguments: %w", err)
 	}
 
+	if _, err := seed.LoadCatalog(); err != nil {
+		return fmt.Errorf("seed.run.catalog: %w", err)
+	}
 	repo, err := openSeedRepository(context.Background())
 	if err != nil {
 		return fmt.Errorf("seed.run.database: %w", err)

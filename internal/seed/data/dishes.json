@@ -1,0 +1,1778 @@
+[
+  {
+    "code": "cold_01",
+    "name": "Тартар из говядины",
+    "category": "cold",
+    "price": 890,
+    "portion_weight": 182,
+    "recipe": [
+      {"ingredient": "beef", "weight": 100},
+      {"ingredient": "yolk", "weight": 15},
+      {"ingredient": "capers", "weight": 8},
+      {"ingredient": "shallot", "weight": 12},
+      {"ingredient": "mustard", "weight": 6},
+      {"ingredient": "baguette", "weight": 35},
+      {"ingredient": "oil", "weight": 5},
+      {"ingredient": "black", "weight": 1}
+    ]
+  },
+  {
+    "code": "cold_02",
+    "name": "Карпаччо с пармезаном",
+    "category": "cold",
+    "price": 790,
+    "portion_weight": 146,
+    "recipe": [
+      {"ingredient": "beef", "weight": 90},
+      {"ingredient": "parmesan", "weight": 15},
+      {"ingredient": "rocket", "weight": 20},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "lemonjuice", "weight": 6},
+      {"ingredient": "capers", "weight": 6},
+      {"ingredient": "black", "weight": 1}
+    ]
+  },
+  {
+    "code": "cold_03",
+    "name": "Брускетта с томатами",
+    "category": "cold",
+    "price": 420,
+    "portion_weight": 160,
+    "recipe": [
+      {"ingredient": "baguette", "weight": 60},
+      {"ingredient": "tomato", "weight": 80},
+      {"ingredient": "basil", "weight": 5},
+      {"ingredient": "garlic", "weight": 2},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "balsamic", "weight": 5}
+    ]
+  },
+  {
+    "code": "cold_04",
+    "name": "Паштет с бриошью",
+    "category": "cold",
+    "price": 540,
+    "portion_weight": 176,
+    "recipe": [
+      {"ingredient": "liver", "weight": 80},
+      {"ingredient": "butter", "weight": 20},
+      {"ingredient": "shallot", "weight": 10},
+      {"ingredient": "cream", "weight": 15},
+      {"ingredient": "brioche", "weight": 50},
+      {"ingredient": "thyme", "weight": 1}
+    ]
+  },
+  {
+    "code": "cold_05",
+    "name": "Ассорти французских сыров",
+    "category": "cold",
+    "price": 980,
+    "portion_weight": 190,
+    "recipe": [
+      {"ingredient": "brie", "weight": 40},
+      {"ingredient": "blue", "weight": 40},
+      {"ingredient": "goat", "weight": 40},
+      {"ingredient": "grape", "weight": 40},
+      {"ingredient": "honey", "weight": 15},
+      {"ingredient": "walnut", "weight": 15}
+    ]
+  },
+  {
+    "code": "cold_06",
+    "name": "Тартар из лосося",
+    "category": "cold",
+    "price": 920,
+    "portion_weight": 199,
+    "recipe": [
+      {"ingredient": "salmon", "weight": 100},
+      {"ingredient": "avo", "weight": 50},
+      {"ingredient": "shallot", "weight": 8},
+      {"ingredient": "lime", "weight": 10},
+      {"ingredient": "soy", "weight": 8},
+      {"ingredient": "sesame", "weight": 3},
+      {"ingredient": "cucumber", "weight": 20}
+    ]
+  },
+  {
+    "code": "cold_07",
+    "name": "Креветки с авокадо",
+    "category": "cold",
+    "price": 760,
+    "portion_weight": 210,
+    "recipe": [
+      {"ingredient": "shrimp", "weight": 90},
+      {"ingredient": "avo", "weight": 60},
+      {"ingredient": "cucumber", "weight": 40},
+      {"ingredient": "lime", "weight": 12},
+      {"ingredient": "oil", "weight": 6},
+      {"ingredient": "chili", "weight": 2}
+    ]
+  },
+  {
+    "code": "cold_08",
+    "name": "Хумус с кунжутом",
+    "category": "cold",
+    "price": 450,
+    "portion_weight": 198,
+    "recipe": [
+      {"ingredient": "chickpea", "weight": 110},
+      {"ingredient": "tahini", "weight": 20},
+      {"ingredient": "lemonjuice", "weight": 10},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "garlic", "weight": 2},
+      {"ingredient": "sesame", "weight": 3},
+      {"ingredient": "baguette", "weight": 45}
+    ]
+  },
+  {
+    "code": "cold_09",
+    "name": "Прошутто с инжиром",
+    "category": "cold",
+    "price": 790,
+    "portion_weight": 182,
+    "recipe": [
+      {"ingredient": "prosciutto", "weight": 60},
+      {"ingredient": "fig", "weight": 70},
+      {"ingredient": "rocket", "weight": 15},
+      {"ingredient": "goat", "weight": 25},
+      {"ingredient": "balsamic", "weight": 8},
+      {"ingredient": "oil", "weight": 4}
+    ]
+  },
+  {
+    "code": "cold_10",
+    "name": "Брускетта с форелью",
+    "category": "cold",
+    "price": 630,
+    "portion_weight": 188,
+    "recipe": [
+      {"ingredient": "baguette", "weight": 60},
+      {"ingredient": "trout", "weight": 65},
+      {"ingredient": "creamcheese", "weight": 30},
+      {"ingredient": "dill", "weight": 3},
+      {"ingredient": "cucumber", "weight": 25},
+      {"ingredient": "lemon", "weight": 5}
+    ]
+  },
+  {
+    "code": "hot_01",
+    "name": "Грибной жюльен",
+    "category": "hot",
+    "price": 490,
+    "portion_weight": 213,
+    "recipe": [
+      {"ingredient": "mushroom", "weight": 110},
+      {"ingredient": "onion", "weight": 20},
+      {"ingredient": "cream", "weight": 45},
+      {"ingredient": "gruyere", "weight": 25},
+      {"ingredient": "butter", "weight": 8},
+      {"ingredient": "flour", "weight": 5}
+    ]
+  },
+  {
+    "code": "hot_02",
+    "name": "Мидии в сливках",
+    "category": "hot",
+    "price": 850,
+    "portion_weight": 316,
+    "recipe": [
+      {"ingredient": "mussels", "weight": 180},
+      {"ingredient": "cream", "weight": 70},
+      {"ingredient": "garlic", "weight": 5},
+      {"ingredient": "parsley", "weight": 6},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "baguette", "weight": 45}
+    ]
+  },
+  {
+    "code": "hot_03",
+    "name": "Запечённый бри с грушей",
+    "category": "hot",
+    "price": 750,
+    "portion_weight": 238,
+    "recipe": [
+      {"ingredient": "brie", "weight": 110},
+      {"ingredient": "pear", "weight": 60},
+      {"ingredient": "honey", "weight": 12},
+      {"ingredient": "walnut", "weight": 15},
+      {"ingredient": "thyme", "weight": 1},
+      {"ingredient": "baguette", "weight": 40}
+    ]
+  },
+  {
+    "code": "hot_04",
+    "name": "Креветки в чесночном масле",
+    "category": "hot",
+    "price": 890,
+    "portion_weight": 212,
+    "recipe": [
+      {"ingredient": "shrimp", "weight": 130},
+      {"ingredient": "butter", "weight": 15},
+      {"ingredient": "garlic", "weight": 6},
+      {"ingredient": "parsley", "weight": 4},
+      {"ingredient": "chili", "weight": 2},
+      {"ingredient": "lemon", "weight": 15},
+      {"ingredient": "baguette", "weight": 40}
+    ]
+  },
+  {
+    "code": "hot_05",
+    "name": "Кольца кальмара",
+    "category": "hot",
+    "price": 590,
+    "portion_weight": 227,
+    "recipe": [
+      {"ingredient": "squid", "weight": 120},
+      {"ingredient": "flour", "weight": 20},
+      {"ingredient": "egg", "weight": 15},
+      {"ingredient": "crumb", "weight": 25},
+      {"ingredient": "oil", "weight": 12},
+      {"ingredient": "lemon", "weight": 15},
+      {"ingredient": "mayo", "weight": 20}
+    ]
+  },
+  {
+    "code": "hot_06",
+    "name": "Спаржа с голландским соусом",
+    "category": "hot",
+    "price": 690,
+    "portion_weight": 195,
+    "recipe": [
+      {"ingredient": "asparagus", "weight": 140},
+      {"ingredient": "yolk", "weight": 20},
+      {"ingredient": "butter", "weight": 25},
+      {"ingredient": "lemonjuice", "weight": 8},
+      {"ingredient": "black", "weight": 1},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "hot_07",
+    "name": "Баклажан под моцареллой",
+    "category": "hot",
+    "price": 550,
+    "portion_weight": 265,
+    "recipe": [
+      {"ingredient": "aubergine", "weight": 140},
+      {"ingredient": "passata", "weight": 60},
+      {"ingredient": "mozza", "weight": 50},
+      {"ingredient": "basil", "weight": 4},
+      {"ingredient": "garlic", "weight": 3},
+      {"ingredient": "oil", "weight": 8}
+    ]
+  },
+  {
+    "code": "hot_08",
+    "name": "Гребешки с горошком",
+    "category": "hot",
+    "price": 1090,
+    "portion_weight": 227,
+    "recipe": [
+      {"ingredient": "scallop", "weight": 110},
+      {"ingredient": "peas", "weight": 80},
+      {"ingredient": "cream", "weight": 20},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "lemonjuice", "weight": 5},
+      {"ingredient": "mint", "weight": 2}
+    ]
+  },
+  {
+    "code": "hot_09",
+    "name": "Луковый тарт с козьим сыром",
+    "category": "hot",
+    "price": 570,
+    "portion_weight": 213,
+    "recipe": [
+      {"ingredient": "puff", "weight": 70},
+      {"ingredient": "onion", "weight": 90},
+      {"ingredient": "goat", "weight": 35},
+      {"ingredient": "thyme", "weight": 2},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "balsamic", "weight": 6}
+    ]
+  },
+  {
+    "code": "hot_10",
+    "name": "Крокеты с чеддером",
+    "category": "hot",
+    "price": 460,
+    "portion_weight": 223,
+    "recipe": [
+      {"ingredient": "potato", "weight": 120},
+      {"ingredient": "cheddar", "weight": 30},
+      {"ingredient": "egg", "weight": 15},
+      {"ingredient": "crumb", "weight": 20},
+      {"ingredient": "oil", "weight": 10},
+      {"ingredient": "sour", "weight": 25},
+      {"ingredient": "dill", "weight": 3}
+    ]
+  },
+  {
+    "code": "salad_01",
+    "name": "Цезарь с курицей",
+    "category": "salad",
+    "price": 650,
+    "portion_weight": 286,
+    "recipe": [
+      {"ingredient": "romaine", "weight": 80},
+      {"ingredient": "chicken", "weight": 90},
+      {"ingredient": "parmesan", "weight": 20},
+      {"ingredient": "baguette", "weight": 25},
+      {"ingredient": "anchovy", "weight": 5},
+      {"ingredient": "mayo", "weight": 25},
+      {"ingredient": "lemonjuice", "weight": 6},
+      {"ingredient": "cherry", "weight": 35}
+    ]
+  },
+  {
+    "code": "salad_02",
+    "name": "Цезарь с креветками",
+    "category": "salad",
+    "price": 790,
+    "portion_weight": 281,
+    "recipe": [
+      {"ingredient": "romaine", "weight": 80},
+      {"ingredient": "shrimp", "weight": 85},
+      {"ingredient": "parmesan", "weight": 18},
+      {"ingredient": "baguette", "weight": 25},
+      {"ingredient": "anchovy", "weight": 5},
+      {"ingredient": "mayo", "weight": 22},
+      {"ingredient": "lemonjuice", "weight": 6},
+      {"ingredient": "cherry", "weight": 40}
+    ]
+  },
+  {
+    "code": "salad_03",
+    "name": "Нисуаз с тунцом",
+    "category": "salad",
+    "price": 750,
+    "portion_weight": 323,
+    "recipe": [
+      {"ingredient": "tuna", "weight": 85},
+      {"ingredient": "beans", "weight": 50},
+      {"ingredient": "egg", "weight": 50},
+      {"ingredient": "potato", "weight": 60},
+      {"ingredient": "cherry", "weight": 45},
+      {"ingredient": "olives", "weight": 20},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "mustard", "weight": 5}
+    ]
+  },
+  {
+    "code": "salad_04",
+    "name": "Греческий салат",
+    "category": "salad",
+    "price": 550,
+    "portion_weight": 283,
+    "recipe": [
+      {"ingredient": "tomato", "weight": 80},
+      {"ingredient": "cucumber", "weight": 65},
+      {"ingredient": "pepper", "weight": 45},
+      {"ingredient": "feta", "weight": 55},
+      {"ingredient": "olives", "weight": 18},
+      {"ingredient": "onion", "weight": 12},
+      {"ingredient": "oil", "weight": 8}
+    ]
+  },
+  {
+    "code": "salad_05",
+    "name": "Салат с грушей и голубым сыром",
+    "category": "salad",
+    "price": 640,
+    "portion_weight": 210,
+    "recipe": [
+      {"ingredient": "pear", "weight": 80},
+      {"ingredient": "blue", "weight": 45},
+      {"ingredient": "rocket", "weight": 50},
+      {"ingredient": "walnut", "weight": 15},
+      {"ingredient": "honey", "weight": 8},
+      {"ingredient": "oil", "weight": 5},
+      {"ingredient": "balsamic", "weight": 7}
+    ]
+  },
+  {
+    "code": "salad_06",
+    "name": "Свёкла с козьим сыром",
+    "category": "salad",
+    "price": 520,
+    "portion_weight": 216,
+    "recipe": [
+      {"ingredient": "beet", "weight": 110},
+      {"ingredient": "goat", "weight": 45},
+      {"ingredient": "rocket", "weight": 35},
+      {"ingredient": "walnut", "weight": 12},
+      {"ingredient": "oil", "weight": 6},
+      {"ingredient": "balsamic", "weight": 8}
+    ]
+  },
+  {
+    "code": "salad_07",
+    "name": "Салат с уткой и апельсином",
+    "category": "salad",
+    "price": 820,
+    "portion_weight": 241,
+    "recipe": [
+      {"ingredient": "duck", "weight": 90},
+      {"ingredient": "orange", "weight": 75},
+      {"ingredient": "spinach", "weight": 45},
+      {"ingredient": "pomegranate", "weight": 15},
+      {"ingredient": "oil", "weight": 6},
+      {"ingredient": "mustard", "weight": 5},
+      {"ingredient": "honey", "weight": 5}
+    ]
+  },
+  {
+    "code": "salad_08",
+    "name": "Киноа с авокадо",
+    "category": "salad",
+    "price": 570,
+    "portion_weight": 247,
+    "recipe": [
+      {"ingredient": "quinoa", "weight": 90},
+      {"ingredient": "avo", "weight": 55},
+      {"ingredient": "cucumber", "weight": 45},
+      {"ingredient": "cherry", "weight": 40},
+      {"ingredient": "lemonjuice", "weight": 7},
+      {"ingredient": "oil", "weight": 6},
+      {"ingredient": "parsley", "weight": 4}
+    ]
+  },
+  {
+    "code": "salad_09",
+    "name": "Тёплый салат с телятиной",
+    "category": "salad",
+    "price": 750,
+    "portion_weight": 251,
+    "recipe": [
+      {"ingredient": "veal", "weight": 95},
+      {"ingredient": "pepper", "weight": 50},
+      {"ingredient": "zucchini", "weight": 60},
+      {"ingredient": "rocket", "weight": 30},
+      {"ingredient": "oil", "weight": 7},
+      {"ingredient": "balsamic", "weight": 8},
+      {"ingredient": "black", "weight": 1}
+    ]
+  },
+  {
+    "code": "salad_10",
+    "name": "Салат с тофу и кунжутом",
+    "category": "salad",
+    "price": 540,
+    "portion_weight": 254,
+    "recipe": [
+      {"ingredient": "tofu", "weight": 95},
+      {"ingredient": "cucumber", "weight": 60},
+      {"ingredient": "carrot", "weight": 45},
+      {"ingredient": "spinach", "weight": 35},
+      {"ingredient": "soy", "weight": 10},
+      {"ingredient": "sesameoil", "weight": 5},
+      {"ingredient": "sesame", "weight": 4}
+    ]
+  },
+  {
+    "code": "soup_01",
+    "name": "Французский луковый суп",
+    "category": "soup",
+    "price": 540,
+    "portion_weight": 388,
+    "recipe": [
+      {"ingredient": "onion", "weight": 130},
+      {"ingredient": "stock", "weight": 180},
+      {"ingredient": "butter", "weight": 12},
+      {"ingredient": "gruyere", "weight": 30},
+      {"ingredient": "baguette", "weight": 35},
+      {"ingredient": "thyme", "weight": 1}
+    ]
+  },
+  {
+    "code": "soup_02",
+    "name": "Крем-суп из тыквы",
+    "category": "soup",
+    "price": 450,
+    "portion_weight": 354,
+    "recipe": [
+      {"ingredient": "pumpkin", "weight": 160},
+      {"ingredient": "vegstock", "weight": 130},
+      {"ingredient": "cream", "weight": 40},
+      {"ingredient": "ginger", "weight": 4},
+      {"ingredient": "onion", "weight": 15},
+      {"ingredient": "oil", "weight": 5}
+    ]
+  },
+  {
+    "code": "soup_03",
+    "name": "Грибной крем-суп",
+    "category": "soup",
+    "price": 510,
+    "portion_weight": 350,
+    "recipe": [
+      {"ingredient": "mushroom", "weight": 100},
+      {"ingredient": "porcini", "weight": 45},
+      {"ingredient": "stock", "weight": 140},
+      {"ingredient": "cream", "weight": 40},
+      {"ingredient": "onion", "weight": 15},
+      {"ingredient": "butter", "weight": 10}
+    ]
+  },
+  {
+    "code": "soup_04",
+    "name": "Буйабес",
+    "category": "soup",
+    "price": 990,
+    "portion_weight": 402,
+    "recipe": [
+      {"ingredient": "fishstock", "weight": 180},
+      {"ingredient": "cod", "weight": 65},
+      {"ingredient": "shrimp", "weight": 45},
+      {"ingredient": "mussels", "weight": 45},
+      {"ingredient": "tomato", "weight": 45},
+      {"ingredient": "leek", "weight": 15},
+      {"ingredient": "garlic", "weight": 4},
+      {"ingredient": "parsley", "weight": 3}
+    ]
+  },
+  {
+    "code": "soup_05",
+    "name": "Томатный суп с базиликом",
+    "category": "soup",
+    "price": 450,
+    "portion_weight": 326,
+    "recipe": [
+      {"ingredient": "passata", "weight": 180},
+      {"ingredient": "vegstock", "weight": 100},
+      {"ingredient": "basil", "weight": 5},
+      {"ingredient": "garlic", "weight": 3},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "baguette", "weight": 30}
+    ]
+  },
+  {
+    "code": "soup_06",
+    "name": "Суп из зелёного горошка",
+    "category": "soup",
+    "price": 430,
+    "portion_weight": 341,
+    "recipe": [
+      {"ingredient": "peas", "weight": 140},
+      {"ingredient": "vegstock", "weight": 140},
+      {"ingredient": "cream", "weight": 30},
+      {"ingredient": "mint", "weight": 3},
+      {"ingredient": "onion", "weight": 20},
+      {"ingredient": "butter", "weight": 8}
+    ]
+  },
+  {
+    "code": "soup_07",
+    "name": "Куриный суп с лапшой",
+    "category": "soup",
+    "price": 420,
+    "portion_weight": 355,
+    "recipe": [
+      {"ingredient": "stock", "weight": 210},
+      {"ingredient": "chicken", "weight": 55},
+      {"ingredient": "tagliatelle", "weight": 55},
+      {"ingredient": "carrot", "weight": 20},
+      {"ingredient": "onion", "weight": 12},
+      {"ingredient": "dill", "weight": 3}
+    ]
+  },
+  {
+    "code": "soup_08",
+    "name": "Суп из чечевицы",
+    "category": "soup",
+    "price": 440,
+    "portion_weight": 358,
+    "recipe": [
+      {"ingredient": "lentil", "weight": 130},
+      {"ingredient": "vegstock", "weight": 160},
+      {"ingredient": "carrot", "weight": 35},
+      {"ingredient": "onion", "weight": 20},
+      {"ingredient": "garlic", "weight": 3},
+      {"ingredient": "lemon", "weight": 10}
+    ]
+  },
+  {
+    "code": "soup_09",
+    "name": "Сливочная уха с форелью",
+    "category": "soup",
+    "price": 620,
+    "portion_weight": 359,
+    "recipe": [
+      {"ingredient": "fishstock", "weight": 160},
+      {"ingredient": "trout", "weight": 75},
+      {"ingredient": "potato", "weight": 65},
+      {"ingredient": "cream", "weight": 35},
+      {"ingredient": "leek", "weight": 20},
+      {"ingredient": "dill", "weight": 4}
+    ]
+  },
+  {
+    "code": "soup_10",
+    "name": "Крем-суп из цветной капусты",
+    "category": "soup",
+    "price": 470,
+    "portion_weight": 342,
+    "recipe": [
+      {"ingredient": "cauli", "weight": 160},
+      {"ingredient": "vegstock", "weight": 140},
+      {"ingredient": "cream", "weight": 30},
+      {"ingredient": "butter", "weight": 8},
+      {"ingredient": "nutmeg", "weight": 1},
+      {"ingredient": "parsley", "weight": 3}
+    ]
+  },
+  {
+    "code": "pasta_01",
+    "name": "Спагетти карбонара",
+    "category": "pasta",
+    "price": 670,
+    "portion_weight": 297,
+    "recipe": [
+      {"ingredient": "spaghetti", "weight": 180},
+      {"ingredient": "bacon", "weight": 55},
+      {"ingredient": "yolk", "weight": 35},
+      {"ingredient": "parmesan", "weight": 25},
+      {"ingredient": "black", "weight": 1},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "pasta_02",
+    "name": "Тальятелле с белыми грибами",
+    "category": "pasta",
+    "price": 730,
+    "portion_weight": 334,
+    "recipe": [
+      {"ingredient": "tagliatelle", "weight": 175},
+      {"ingredient": "porcini", "weight": 75},
+      {"ingredient": "cream", "weight": 55},
+      {"ingredient": "parmesan", "weight": 18},
+      {"ingredient": "butter", "weight": 8},
+      {"ingredient": "parsley", "weight": 3}
+    ]
+  },
+  {
+    "code": "pasta_03",
+    "name": "Пенне аррабьята",
+    "category": "pasta",
+    "price": 550,
+    "portion_weight": 296,
+    "recipe": [
+      {"ingredient": "penne", "weight": 180},
+      {"ingredient": "passata", "weight": 95},
+      {"ingredient": "chili", "weight": 4},
+      {"ingredient": "garlic", "weight": 5},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "parsley", "weight": 4}
+    ]
+  },
+  {
+    "code": "pasta_04",
+    "name": "Спагетти с морепродуктами",
+    "category": "pasta",
+    "price": 890,
+    "portion_weight": 392,
+    "recipe": [
+      {"ingredient": "spaghetti", "weight": 175},
+      {"ingredient": "shrimp", "weight": 55},
+      {"ingredient": "mussels", "weight": 50},
+      {"ingredient": "squid", "weight": 45},
+      {"ingredient": "tomato", "weight": 50},
+      {"ingredient": "garlic", "weight": 4},
+      {"ingredient": "oil", "weight": 9},
+      {"ingredient": "basil", "weight": 4}
+    ]
+  },
+  {
+    "code": "pasta_05",
+    "name": "Равиоли с тимьяновым маслом и пармезаном",
+    "category": "pasta",
+    "price": 760,
+    "portion_weight": 249,
+    "recipe": [
+      {"ingredient": "ravioli", "weight": 200},
+      {"ingredient": "butter", "weight": 20},
+      {"ingredient": "parmesan", "weight": 25},
+      {"ingredient": "black", "weight": 1},
+      {"ingredient": "salt", "weight": 1},
+      {"ingredient": "thyme", "weight": 2}
+    ]
+  },
+  {
+    "code": "pasta_06",
+    "name": "Пенне с курицей и песто",
+    "category": "pasta",
+    "price": 690,
+    "portion_weight": 338,
+    "recipe": [
+      {"ingredient": "penne", "weight": 170},
+      {"ingredient": "chicken", "weight": 75},
+      {"ingredient": "pesto", "weight": 35},
+      {"ingredient": "cherry", "weight": 40},
+      {"ingredient": "parmesan", "weight": 15},
+      {"ingredient": "basil", "weight": 3}
+    ]
+  },
+  {
+    "code": "pasta_07",
+    "name": "Спагетти болоньезе",
+    "category": "pasta",
+    "price": 710,
+    "portion_weight": 390,
+    "recipe": [
+      {"ingredient": "spaghetti", "weight": 180},
+      {"ingredient": "beef", "weight": 85},
+      {"ingredient": "passata", "weight": 65},
+      {"ingredient": "carrot", "weight": 15},
+      {"ingredient": "celery", "weight": 10},
+      {"ingredient": "onion", "weight": 15},
+      {"ingredient": "parmesan", "weight": 15},
+      {"ingredient": "oil", "weight": 5}
+    ]
+  },
+  {
+    "code": "pasta_08",
+    "name": "Тальятелле с лососем",
+    "category": "pasta",
+    "price": 850,
+    "portion_weight": 349,
+    "recipe": [
+      {"ingredient": "tagliatelle", "weight": 170},
+      {"ingredient": "salmon", "weight": 80},
+      {"ingredient": "spinach", "weight": 40},
+      {"ingredient": "cream", "weight": 50},
+      {"ingredient": "lemonjuice", "weight": 6},
+      {"ingredient": "dill", "weight": 3}
+    ]
+  },
+  {
+    "code": "pasta_09",
+    "name": "Пенне четыре сыра",
+    "category": "pasta",
+    "price": 720,
+    "portion_weight": 310,
+    "recipe": [
+      {"ingredient": "penne", "weight": 175},
+      {"ingredient": "blue", "weight": 25},
+      {"ingredient": "mozza", "weight": 30},
+      {"ingredient": "parmesan", "weight": 20},
+      {"ingredient": "gruyere", "weight": 25},
+      {"ingredient": "cream", "weight": 35}
+    ]
+  },
+  {
+    "code": "pasta_10",
+    "name": "Спагетти с баклажанами",
+    "category": "pasta",
+    "price": 610,
+    "portion_weight": 357,
+    "recipe": [
+      {"ingredient": "spaghetti", "weight": 175},
+      {"ingredient": "aubergine", "weight": 80},
+      {"ingredient": "passata", "weight": 60},
+      {"ingredient": "ricotta", "weight": 30},
+      {"ingredient": "basil", "weight": 5},
+      {"ingredient": "oil", "weight": 7}
+    ]
+  },
+  {
+    "code": "meat_01",
+    "name": "Стейк рибай с розмарином",
+    "category": "meat",
+    "price": 1850,
+    "portion_weight": 267,
+    "recipe": [
+      {"ingredient": "rib", "weight": 240},
+      {"ingredient": "rosemary", "weight": 3},
+      {"ingredient": "butter", "weight": 15},
+      {"ingredient": "garlic", "weight": 5},
+      {"ingredient": "black", "weight": 2},
+      {"ingredient": "salt", "weight": 2}
+    ]
+  },
+  {
+    "code": "meat_02",
+    "name": "Утиная грудка с апельсином",
+    "category": "meat",
+    "price": 1150,
+    "portion_weight": 307,
+    "recipe": [
+      {"ingredient": "duck", "weight": 170},
+      {"ingredient": "orange", "weight": 75},
+      {"ingredient": "oj", "weight": 40},
+      {"ingredient": "honey", "weight": 12},
+      {"ingredient": "thyme", "weight": 2},
+      {"ingredient": "butter", "weight": 8}
+    ]
+  },
+  {
+    "code": "meat_03",
+    "name": "Каре ягнёнка с мятой",
+    "category": "meat",
+    "price": 1690,
+    "portion_weight": 299,
+    "recipe": [
+      {"ingredient": "lamb", "weight": 190},
+      {"ingredient": "mint", "weight": 5},
+      {"ingredient": "garlic", "weight": 4},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "rosemary", "weight": 2},
+      {"ingredient": "beans", "weight": 90}
+    ]
+  },
+  {
+    "code": "meat_04",
+    "name": "Телятина с грибным соусом",
+    "category": "meat",
+    "price": 1090,
+    "portion_weight": 309,
+    "recipe": [
+      {"ingredient": "veal", "weight": 170},
+      {"ingredient": "mushroom", "weight": 60},
+      {"ingredient": "cream", "weight": 50},
+      {"ingredient": "onion", "weight": 15},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "parsley", "weight": 4}
+    ]
+  },
+  {
+    "code": "meat_05",
+    "name": "Куриное филе по-провански",
+    "category": "meat",
+    "price": 760,
+    "portion_weight": 324,
+    "recipe": [
+      {"ingredient": "chicken", "weight": 160},
+      {"ingredient": "tomato", "weight": 70},
+      {"ingredient": "olives", "weight": 20},
+      {"ingredient": "garlic", "weight": 4},
+      {"ingredient": "thyme", "weight": 2},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "zucchini", "weight": 60}
+    ]
+  },
+  {
+    "code": "meat_06",
+    "name": "Индейка с клюквенным соусом",
+    "category": "meat",
+    "price": 830,
+    "portion_weight": 355,
+    "recipe": [
+      {"ingredient": "turkey", "weight": 160},
+      {"ingredient": "cran", "weight": 55},
+      {"ingredient": "honey", "weight": 15},
+      {"ingredient": "water", "weight": 20},
+      {"ingredient": "potato", "weight": 95},
+      {"ingredient": "butter", "weight": 10}
+    ]
+  },
+  {
+    "code": "meat_07",
+    "name": "Свиная вырезка с яблоками",
+    "category": "meat",
+    "price": 940,
+    "portion_weight": 289,
+    "recipe": [
+      {"ingredient": "pork", "weight": 170},
+      {"ingredient": "apple", "weight": 85},
+      {"ingredient": "mustard", "weight": 12},
+      {"ingredient": "butter", "weight": 12},
+      {"ingredient": "thyme", "weight": 2},
+      {"ingredient": "honey", "weight": 8}
+    ]
+  },
+  {
+    "code": "meat_08",
+    "name": "Бёф бургиньон",
+    "category": "meat",
+    "price": 1280,
+    "portion_weight": 360,
+    "recipe": [
+      {"ingredient": "beef", "weight": 160},
+      {"ingredient": "wine", "weight": 70},
+      {"ingredient": "mushroom", "weight": 45},
+      {"ingredient": "carrot", "weight": 40},
+      {"ingredient": "onion", "weight": 25},
+      {"ingredient": "bacon", "weight": 18},
+      {"ingredient": "thyme", "weight": 2}
+    ]
+  },
+  {
+    "code": "meat_09",
+    "name": "Куриный кордон блю",
+    "category": "meat",
+    "price": 890,
+    "portion_weight": 287,
+    "recipe": [
+      {"ingredient": "chicken", "weight": 155},
+      {"ingredient": "ham", "weight": 40},
+      {"ingredient": "gruyere", "weight": 35},
+      {"ingredient": "egg", "weight": 20},
+      {"ingredient": "crumb", "weight": 25},
+      {"ingredient": "oil", "weight": 12}
+    ]
+  },
+  {
+    "code": "meat_10",
+    "name": "Медальоны с перечным соусом",
+    "category": "meat",
+    "price": 1470,
+    "portion_weight": 291,
+    "recipe": [
+      {"ingredient": "beef", "weight": 180},
+      {"ingredient": "cream", "weight": 55},
+      {"ingredient": "black", "weight": 4},
+      {"ingredient": "butter", "weight": 12},
+      {"ingredient": "shallot", "weight": 15},
+      {"ingredient": "stock", "weight": 25}
+    ]
+  },
+  {
+    "code": "fish_01",
+    "name": "Лосось с лимонным соусом",
+    "category": "fish",
+    "price": 1250,
+    "portion_weight": 321,
+    "recipe": [
+      {"ingredient": "salmon", "weight": 170},
+      {"ingredient": "cream", "weight": 45},
+      {"ingredient": "lemonjuice", "weight": 12},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "dill", "weight": 4},
+      {"ingredient": "asparagus", "weight": 80}
+    ]
+  },
+  {
+    "code": "fish_02",
+    "name": "Треска по-провански",
+    "category": "fish",
+    "price": 870,
+    "portion_weight": 279,
+    "recipe": [
+      {"ingredient": "cod", "weight": 170},
+      {"ingredient": "tomato", "weight": 75},
+      {"ingredient": "olives", "weight": 18},
+      {"ingredient": "garlic", "weight": 4},
+      {"ingredient": "basil", "weight": 4},
+      {"ingredient": "oil", "weight": 8}
+    ]
+  },
+  {
+    "code": "fish_03",
+    "name": "Сибас с травами",
+    "category": "fish",
+    "price": 1120,
+    "portion_weight": 235,
+    "recipe": [
+      {"ingredient": "bass", "weight": 190},
+      {"ingredient": "rosemary", "weight": 3},
+      {"ingredient": "thyme", "weight": 2},
+      {"ingredient": "oil", "weight": 10},
+      {"ingredient": "lemon", "weight": 25},
+      {"ingredient": "garlic", "weight": 5}
+    ]
+  },
+  {
+    "code": "fish_04",
+    "name": "Форель с миндалём",
+    "category": "fish",
+    "price": 1190,
+    "portion_weight": 302,
+    "recipe": [
+      {"ingredient": "trout", "weight": 170},
+      {"ingredient": "almond", "weight": 25},
+      {"ingredient": "butter", "weight": 15},
+      {"ingredient": "lemonjuice", "weight": 8},
+      {"ingredient": "parsley", "weight": 4},
+      {"ingredient": "beans", "weight": 80}
+    ]
+  },
+  {
+    "code": "fish_05",
+    "name": "Стейк из тунца в кунжуте",
+    "category": "fish",
+    "price": 1280,
+    "portion_weight": 211,
+    "recipe": [
+      {"ingredient": "tuna", "weight": 160},
+      {"ingredient": "sesame", "weight": 12},
+      {"ingredient": "soy", "weight": 15},
+      {"ingredient": "ginger", "weight": 4},
+      {"ingredient": "lime", "weight": 15},
+      {"ingredient": "sesameoil", "weight": 5}
+    ]
+  },
+  {
+    "code": "fish_06",
+    "name": "Лосось с пюре из горошка",
+    "category": "fish",
+    "price": 1210,
+    "portion_weight": 321,
+    "recipe": [
+      {"ingredient": "salmon", "weight": 165},
+      {"ingredient": "peas", "weight": 110},
+      {"ingredient": "mint", "weight": 3},
+      {"ingredient": "cream", "weight": 25},
+      {"ingredient": "butter", "weight": 8},
+      {"ingredient": "lemon", "weight": 10}
+    ]
+  },
+  {
+    "code": "fish_07",
+    "name": "Треска на подушке из шпината",
+    "category": "fish",
+    "price": 890,
+    "portion_weight": 324,
+    "recipe": [
+      {"ingredient": "cod", "weight": 165},
+      {"ingredient": "spinach", "weight": 115},
+      {"ingredient": "cream", "weight": 30},
+      {"ingredient": "garlic", "weight": 3},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "nutmeg", "weight": 1}
+    ]
+  },
+  {
+    "code": "fish_08",
+    "name": "Форель с овощами гриль",
+    "category": "fish",
+    "price": 1160,
+    "portion_weight": 349,
+    "recipe": [
+      {"ingredient": "trout", "weight": 170},
+      {"ingredient": "zucchini", "weight": 55},
+      {"ingredient": "aubergine", "weight": 55},
+      {"ingredient": "pepper", "weight": 45},
+      {"ingredient": "oil", "weight": 9},
+      {"ingredient": "lemon", "weight": 15}
+    ]
+  },
+  {
+    "code": "fish_09",
+    "name": "Сибас с томатами и каперсами",
+    "category": "fish",
+    "price": 1180,
+    "portion_weight": 281,
+    "recipe": [
+      {"ingredient": "bass", "weight": 170},
+      {"ingredient": "cherry", "weight": 80},
+      {"ingredient": "capers", "weight": 12},
+      {"ingredient": "oil", "weight": 9},
+      {"ingredient": "basil", "weight": 4},
+      {"ingredient": "lemonjuice", "weight": 6}
+    ]
+  },
+  {
+    "code": "fish_10",
+    "name": "Фиш-энд-чипс",
+    "category": "fish",
+    "price": 850,
+    "portion_weight": 395,
+    "recipe": [
+      {"ingredient": "cod", "weight": 140},
+      {"ingredient": "potato", "weight": 140},
+      {"ingredient": "flour", "weight": 25},
+      {"ingredient": "egg", "weight": 20},
+      {"ingredient": "oil", "weight": 20},
+      {"ingredient": "lemon", "weight": 15},
+      {"ingredient": "mayo", "weight": 25},
+      {"ingredient": "pickle", "weight": 10}
+    ]
+  },
+  {
+    "code": "side_01",
+    "name": "Картофельное пюре",
+    "category": "side",
+    "price": 280,
+    "portion_weight": 206,
+    "recipe": [
+      {"ingredient": "potato", "weight": 160},
+      {"ingredient": "milk", "weight": 30},
+      {"ingredient": "butter", "weight": 14},
+      {"ingredient": "salt", "weight": 1},
+      {"ingredient": "nutmeg", "weight": 1}
+    ]
+  },
+  {
+    "code": "side_02",
+    "name": "Картофель с розмарином",
+    "category": "side",
+    "price": 290,
+    "portion_weight": 199,
+    "recipe": [
+      {"ingredient": "potato", "weight": 180},
+      {"ingredient": "rosemary", "weight": 3},
+      {"ingredient": "oil", "weight": 10},
+      {"ingredient": "garlic", "weight": 4},
+      {"ingredient": "salt", "weight": 1},
+      {"ingredient": "black", "weight": 1}
+    ]
+  },
+  {
+    "code": "side_03",
+    "name": "Рататуй",
+    "category": "side",
+    "price": 390,
+    "portion_weight": 219,
+    "recipe": [
+      {"ingredient": "zucchini", "weight": 55},
+      {"ingredient": "aubergine", "weight": 55},
+      {"ingredient": "tomato", "weight": 55},
+      {"ingredient": "pepper", "weight": 40},
+      {"ingredient": "garlic", "weight": 3},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "basil", "weight": 3}
+    ]
+  },
+  {
+    "code": "side_04",
+    "name": "Рис с овощами",
+    "category": "side",
+    "price": 310,
+    "portion_weight": 211,
+    "recipe": [
+      {"ingredient": "rice", "weight": 135},
+      {"ingredient": "peas", "weight": 25},
+      {"ingredient": "carrot", "weight": 20},
+      {"ingredient": "pepper", "weight": 25},
+      {"ingredient": "oil", "weight": 5},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "side_05",
+    "name": "Спаржа на гриле",
+    "category": "side",
+    "price": 480,
+    "portion_weight": 166,
+    "recipe": [
+      {"ingredient": "asparagus", "weight": 150},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "lemonjuice", "weight": 6},
+      {"ingredient": "salt", "weight": 1},
+      {"ingredient": "black", "weight": 1}
+    ]
+  },
+  {
+    "code": "side_06",
+    "name": "Брокколи с миндалём",
+    "category": "side",
+    "price": 380,
+    "portion_weight": 181,
+    "recipe": [
+      {"ingredient": "broccoli", "weight": 150},
+      {"ingredient": "almond", "weight": 15},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "lemonjuice", "weight": 5},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "side_07",
+    "name": "Пюре из цветной капусты",
+    "category": "side",
+    "price": 350,
+    "portion_weight": 197,
+    "recipe": [
+      {"ingredient": "cauli", "weight": 160},
+      {"ingredient": "cream", "weight": 25},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "nutmeg", "weight": 1},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "side_08",
+    "name": "Стручковая фасоль с чесноком",
+    "category": "side",
+    "price": 320,
+    "portion_weight": 166,
+    "recipe": [
+      {"ingredient": "beans", "weight": 150},
+      {"ingredient": "garlic", "weight": 4},
+      {"ingredient": "oil", "weight": 8},
+      {"ingredient": "parsley", "weight": 3},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "side_09",
+    "name": "Киноа с зеленью",
+    "category": "side",
+    "price": 350,
+    "portion_weight": 203,
+    "recipe": [
+      {"ingredient": "quinoa", "weight": 145},
+      {"ingredient": "parsley", "weight": 6},
+      {"ingredient": "mint", "weight": 3},
+      {"ingredient": "lemonjuice", "weight": 8},
+      {"ingredient": "oil", "weight": 6},
+      {"ingredient": "cucumber", "weight": 35}
+    ]
+  },
+  {
+    "code": "side_10",
+    "name": "Морковь в медовой глазури",
+    "category": "side",
+    "price": 310,
+    "portion_weight": 199,
+    "recipe": [
+      {"ingredient": "carrot", "weight": 155},
+      {"ingredient": "honey", "weight": 12},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "thyme", "weight": 2},
+      {"ingredient": "orange", "weight": 20}
+    ]
+  },
+  {
+    "code": "dessert_01",
+    "name": "Крем-брюле",
+    "category": "dessert",
+    "price": 490,
+    "portion_weight": 164,
+    "recipe": [
+      {"ingredient": "cream", "weight": 110},
+      {"ingredient": "yolk", "weight": 30},
+      {"ingredient": "sugar", "weight": 23},
+      {"ingredient": "vanilla", "weight": 1}
+    ]
+  },
+  {
+    "code": "dessert_02",
+    "name": "Шоколадный фондан",
+    "category": "dessert",
+    "price": 590,
+    "portion_weight": 220,
+    "recipe": [
+      {"ingredient": "choc", "weight": 55},
+      {"ingredient": "butter", "weight": 35},
+      {"ingredient": "egg", "weight": 45},
+      {"ingredient": "flour", "weight": 15},
+      {"ingredient": "sugar", "weight": 15},
+      {"ingredient": "ice", "weight": 55}
+    ]
+  },
+  {
+    "code": "dessert_03",
+    "name": "Грушевый тарт",
+    "category": "dessert",
+    "price": 510,
+    "portion_weight": 203,
+    "recipe": [
+      {"ingredient": "pear", "weight": 105},
+      {"ingredient": "puff", "weight": 65},
+      {"ingredient": "sugar", "weight": 12},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "cinnamon", "weight": 1},
+      {"ingredient": "almond", "weight": 10}
+    ]
+  },
+  {
+    "code": "dessert_04",
+    "name": "Тирамису",
+    "category": "dessert",
+    "price": 520,
+    "portion_weight": 171,
+    "recipe": [
+      {"ingredient": "mascarpone", "weight": 75},
+      {"ingredient": "cookie", "weight": 40},
+      {"ingredient": "espresso", "weight": 25},
+      {"ingredient": "yolk", "weight": 15},
+      {"ingredient": "sugar", "weight": 12},
+      {"ingredient": "cocoa", "weight": 4}
+    ]
+  },
+  {
+    "code": "dessert_05",
+    "name": "Панна-котта с малиной",
+    "category": "dessert",
+    "price": 490,
+    "portion_weight": 199,
+    "recipe": [
+      {"ingredient": "cream", "weight": 100},
+      {"ingredient": "milk", "weight": 40},
+      {"ingredient": "gelatin", "weight": 3},
+      {"ingredient": "sugar", "weight": 15},
+      {"ingredient": "rasp", "weight": 40},
+      {"ingredient": "vanilla", "weight": 1}
+    ]
+  },
+  {
+    "code": "dessert_06",
+    "name": "Яблочный тарт татен",
+    "category": "dessert",
+    "price": 510,
+    "portion_weight": 246,
+    "recipe": [
+      {"ingredient": "apple", "weight": 110},
+      {"ingredient": "puff", "weight": 60},
+      {"ingredient": "caramel", "weight": 20},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "cinnamon", "weight": 1},
+      {"ingredient": "ice", "weight": 45}
+    ]
+  },
+  {
+    "code": "dessert_07",
+    "name": "Шоколадный мусс",
+    "category": "dessert",
+    "price": 480,
+    "portion_weight": 155,
+    "recipe": [
+      {"ingredient": "choc", "weight": 50},
+      {"ingredient": "cream", "weight": 60},
+      {"ingredient": "white", "weight": 25},
+      {"ingredient": "sugar", "weight": 8},
+      {"ingredient": "hazel", "weight": 12}
+    ]
+  },
+  {
+    "code": "dessert_08",
+    "name": "Клубничный чизкейк",
+    "category": "dessert",
+    "price": 540,
+    "portion_weight": 215,
+    "recipe": [
+      {"ingredient": "creamcheese", "weight": 90},
+      {"ingredient": "egg", "weight": 30},
+      {"ingredient": "cookie", "weight": 25},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "sugar", "weight": 15},
+      {"ingredient": "strawberry", "weight": 45}
+    ]
+  },
+  {
+    "code": "dessert_09",
+    "name": "Фисташковый десерт с рикоттой",
+    "category": "dessert",
+    "price": 490,
+    "portion_weight": 172,
+    "recipe": [
+      {"ingredient": "ricotta", "weight": 95},
+      {"ingredient": "pistachio", "weight": 20},
+      {"ingredient": "honey", "weight": 12},
+      {"ingredient": "rasp", "weight": 20},
+      {"ingredient": "cream", "weight": 25}
+    ]
+  },
+  {
+    "code": "dessert_10",
+    "name": "Банановый сплит",
+    "category": "dessert",
+    "price": 460,
+    "portion_weight": 235,
+    "recipe": [
+      {"ingredient": "banana", "weight": 95},
+      {"ingredient": "ice", "weight": 80},
+      {"ingredient": "choc", "weight": 20},
+      {"ingredient": "peanut", "weight": 15},
+      {"ingredient": "strawberry", "weight": 25}
+    ]
+  },
+  {
+    "code": "breakfast_01",
+    "name": "Омлет с зеленью",
+    "category": "breakfast",
+    "price": 390,
+    "portion_weight": 172,
+    "recipe": [
+      {"ingredient": "egg", "weight": 120},
+      {"ingredient": "milk", "weight": 35},
+      {"ingredient": "butter", "weight": 8},
+      {"ingredient": "dill", "weight": 4},
+      {"ingredient": "parsley", "weight": 4},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "breakfast_02",
+    "name": "Яйца бенедикт с ветчиной",
+    "category": "breakfast",
+    "price": 590,
+    "portion_weight": 261,
+    "recipe": [
+      {"ingredient": "egg", "weight": 100},
+      {"ingredient": "brioche", "weight": 65},
+      {"ingredient": "ham", "weight": 45},
+      {"ingredient": "yolk", "weight": 20},
+      {"ingredient": "butter", "weight": 25},
+      {"ingredient": "lemonjuice", "weight": 6}
+    ]
+  },
+  {
+    "code": "breakfast_03",
+    "name": "Сырники со сметаной",
+    "category": "breakfast",
+    "price": 470,
+    "portion_weight": 266,
+    "recipe": [
+      {"ingredient": "curd", "weight": 140},
+      {"ingredient": "egg", "weight": 30},
+      {"ingredient": "flour", "weight": 25},
+      {"ingredient": "sugar", "weight": 10},
+      {"ingredient": "oil", "weight": 6},
+      {"ingredient": "sour", "weight": 30},
+      {"ingredient": "jam", "weight": 25}
+    ]
+  },
+  {
+    "code": "breakfast_04",
+    "name": "Овсяная каша с яблоком",
+    "category": "breakfast",
+    "price": 350,
+    "portion_weight": 281,
+    "recipe": [
+      {"ingredient": "oats", "weight": 45},
+      {"ingredient": "milk", "weight": 150},
+      {"ingredient": "apple", "weight": 65},
+      {"ingredient": "cinnamon", "weight": 1},
+      {"ingredient": "honey", "weight": 10},
+      {"ingredient": "walnut", "weight": 10}
+    ]
+  },
+  {
+    "code": "breakfast_05",
+    "name": "Круассан с лососем",
+    "category": "breakfast",
+    "price": 590,
+    "portion_weight": 193,
+    "recipe": [
+      {"ingredient": "croissant", "weight": 75},
+      {"ingredient": "salmon", "weight": 60},
+      {"ingredient": "creamcheese", "weight": 30},
+      {"ingredient": "cucumber", "weight": 25},
+      {"ingredient": "dill", "weight": 3}
+    ]
+  },
+  {
+    "code": "breakfast_06",
+    "name": "Тост с авокадо и яйцом",
+    "category": "breakfast",
+    "price": 490,
+    "portion_weight": 212,
+    "recipe": [
+      {"ingredient": "bread", "weight": 70},
+      {"ingredient": "avo", "weight": 80},
+      {"ingredient": "egg", "weight": 55},
+      {"ingredient": "lemonjuice", "weight": 5},
+      {"ingredient": "chili", "weight": 1},
+      {"ingredient": "salt", "weight": 1}
+    ]
+  },
+  {
+    "code": "breakfast_07",
+    "name": "Гранола с йогуртом",
+    "category": "breakfast",
+    "price": 440,
+    "portion_weight": 253,
+    "recipe": [
+      {"ingredient": "granola", "weight": 55},
+      {"ingredient": "yogurt", "weight": 130},
+      {"ingredient": "blueberry", "weight": 30},
+      {"ingredient": "strawberry", "weight": 30},
+      {"ingredient": "honey", "weight": 8}
+    ]
+  },
+  {
+    "code": "breakfast_08",
+    "name": "Французские тосты",
+    "category": "breakfast",
+    "price": 470,
+    "portion_weight": 226,
+    "recipe": [
+      {"ingredient": "brioche", "weight": 85},
+      {"ingredient": "egg", "weight": 40},
+      {"ingredient": "milk", "weight": 35},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "cinnamon", "weight": 1},
+      {"ingredient": "caramel", "weight": 15},
+      {"ingredient": "banana", "weight": 40}
+    ]
+  },
+  {
+    "code": "breakfast_09",
+    "name": "Скрембл с грибами",
+    "category": "breakfast",
+    "price": 490,
+    "portion_weight": 253,
+    "recipe": [
+      {"ingredient": "egg", "weight": 110},
+      {"ingredient": "mushroom", "weight": 65},
+      {"ingredient": "cream", "weight": 20},
+      {"ingredient": "butter", "weight": 10},
+      {"ingredient": "bread", "weight": 45},
+      {"ingredient": "parsley", "weight": 3}
+    ]
+  },
+  {
+    "code": "breakfast_10",
+    "name": "Рисовая каша на кокосовом молоке",
+    "category": "breakfast",
+    "price": 410,
+    "portion_weight": 268,
+    "recipe": [
+      {"ingredient": "rice", "weight": 110},
+      {"ingredient": "coconut", "weight": 95},
+      {"ingredient": "mango", "weight": 55},
+      {"ingredient": "sugar", "weight": 6},
+      {"ingredient": "mint", "weight": 2}
+    ]
+  },
+  {
+    "code": "warm_01",
+    "name": "Американо",
+    "category": "warm",
+    "price": 190,
+    "portion_weight": 190,
+    "recipe": [
+      {"ingredient": "espresso", "weight": 40},
+      {"ingredient": "water", "weight": 150}
+    ]
+  },
+  {
+    "code": "warm_02",
+    "name": "Капучино",
+    "category": "warm",
+    "price": 250,
+    "portion_weight": 210,
+    "recipe": [
+      {"ingredient": "espresso", "weight": 40},
+      {"ingredient": "milk", "weight": 170}
+    ]
+  },
+  {
+    "code": "warm_03",
+    "name": "Латте с карамелью",
+    "category": "warm",
+    "price": 310,
+    "portion_weight": 270,
+    "recipe": [
+      {"ingredient": "espresso", "weight": 40},
+      {"ingredient": "milk", "weight": 210},
+      {"ingredient": "caramel", "weight": 20}
+    ]
+  },
+  {
+    "code": "warm_04",
+    "name": "Какао с ванилью",
+    "category": "warm",
+    "price": 270,
+    "portion_weight": 247,
+    "recipe": [
+      {"ingredient": "cocoa", "weight": 14},
+      {"ingredient": "milk", "weight": 220},
+      {"ingredient": "sugar", "weight": 12},
+      {"ingredient": "vanilla", "weight": 1}
+    ]
+  },
+  {
+    "code": "warm_05",
+    "name": "Матча-латте",
+    "category": "warm",
+    "price": 340,
+    "portion_weight": 254,
+    "recipe": [
+      {"ingredient": "matcha", "weight": 4},
+      {"ingredient": "oatmilk", "weight": 210},
+      {"ingredient": "water", "weight": 40}
+    ]
+  },
+  {
+    "code": "warm_06",
+    "name": "Раф с ванилью",
+    "category": "warm",
+    "price": 330,
+    "portion_weight": 241,
+    "recipe": [
+      {"ingredient": "espresso", "weight": 40},
+      {"ingredient": "cream", "weight": 130},
+      {"ingredient": "milk", "weight": 60},
+      {"ingredient": "sugar", "weight": 10},
+      {"ingredient": "vanilla", "weight": 1}
+    ]
+  },
+  {
+    "code": "warm_07",
+    "name": "Чёрный чай с лимоном",
+    "category": "warm",
+    "price": 230,
+    "portion_weight": 295,
+    "recipe": [
+      {"ingredient": "tea", "weight": 260},
+      {"ingredient": "lemon", "weight": 20},
+      {"ingredient": "honey", "weight": 15}
+    ]
+  },
+  {
+    "code": "warm_08",
+    "name": "Зелёный чай с мятой",
+    "category": "warm",
+    "price": 240,
+    "portion_weight": 290,
+    "recipe": [
+      {"ingredient": "green", "weight": 270},
+      {"ingredient": "mint", "weight": 5},
+      {"ingredient": "lime", "weight": 15}
+    ]
+  },
+  {
+    "code": "warm_09",
+    "name": "Имбирный чай с апельсином",
+    "category": "warm",
+    "price": 310,
+    "portion_weight": 301,
+    "recipe": [
+      {"ingredient": "tea", "weight": 230},
+      {"ingredient": "ginger", "weight": 10},
+      {"ingredient": "orange", "weight": 45},
+      {"ingredient": "honey", "weight": 15},
+      {"ingredient": "cinnamon", "weight": 1}
+    ]
+  },
+  {
+    "code": "warm_10",
+    "name": "Горячий шоколад",
+    "category": "warm",
+    "price": 350,
+    "portion_weight": 220,
+    "recipe": [
+      {"ingredient": "choc", "weight": 45},
+      {"ingredient": "milk", "weight": 140},
+      {"ingredient": "cream", "weight": 30},
+      {"ingredient": "cocoa", "weight": 5}
+    ]
+  },
+  {
+    "code": "drinks_01",
+    "name": "Домашний лимонад",
+    "category": "drinks",
+    "price": 290,
+    "portion_weight": 275,
+    "recipe": [
+      {"ingredient": "soda", "weight": 200},
+      {"ingredient": "lemonjuice", "weight": 30},
+      {"ingredient": "lemon", "weight": 25},
+      {"ingredient": "mint", "weight": 5},
+      {"ingredient": "sugar", "weight": 15}
+    ]
+  },
+  {
+    "code": "drinks_02",
+    "name": "Морс из клюквы",
+    "category": "drinks",
+    "price": 230,
+    "portion_weight": 305,
+    "recipe": [
+      {"ingredient": "cran", "weight": 65},
+      {"ingredient": "water", "weight": 220},
+      {"ingredient": "sugar", "weight": 20}
+    ]
+  },
+  {
+    "code": "drinks_03",
+    "name": "Клубничный лимонад",
+    "category": "drinks",
+    "price": 340,
+    "portion_weight": 284,
+    "recipe": [
+      {"ingredient": "strawberry", "weight": 65},
+      {"ingredient": "soda", "weight": 180},
+      {"ingredient": "lime", "weight": 20},
+      {"ingredient": "mint", "weight": 5},
+      {"ingredient": "sugar", "weight": 14}
+    ]
+  },
+  {
+    "code": "drinks_04",
+    "name": "Молочный коктейль с бананом",
+    "category": "drinks",
+    "price": 360,
+    "portion_weight": 305,
+    "recipe": [
+      {"ingredient": "milk", "weight": 150},
+      {"ingredient": "banana", "weight": 80},
+      {"ingredient": "ice", "weight": 70},
+      {"ingredient": "cocoa", "weight": 5}
+    ]
+  },
+  {
+    "code": "drinks_05",
+    "name": "Айс-латте",
+    "category": "drinks",
+    "price": 300,
+    "portion_weight": 290,
+    "recipe": [
+      {"ingredient": "espresso", "weight": 50},
+      {"ingredient": "milk", "weight": 180},
+      {"ingredient": "water", "weight": 45},
+      {"ingredient": "caramel", "weight": 15}
+    ]
+  },
+  {
+    "code": "drinks_06",
+    "name": "Яблочный спритц",
+    "category": "drinks",
+    "price": 310,
+    "portion_weight": 286,
+    "recipe": [
+      {"ingredient": "aj", "weight": 150},
+      {"ingredient": "soda", "weight": 100},
+      {"ingredient": "apple", "weight": 25},
+      {"ingredient": "cinnamon", "weight": 1},
+      {"ingredient": "lemonjuice", "weight": 10}
+    ]
+  },
+  {
+    "code": "drinks_07",
+    "name": "Манговый смузи",
+    "category": "drinks",
+    "price": 390,
+    "portion_weight": 310,
+    "recipe": [
+      {"ingredient": "mango", "weight": 110},
+      {"ingredient": "banana", "weight": 60},
+      {"ingredient": "yogurt", "weight": 95},
+      {"ingredient": "oj", "weight": 45}
+    ]
+  },
+  {
+    "code": "drinks_08",
+    "name": "Детокс с огурцом и лаймом",
+    "category": "drinks",
+    "price": 290,
+    "portion_weight": 290,
+    "recipe": [
+      {"ingredient": "cucumber", "weight": 60},
+      {"ingredient": "lime", "weight": 25},
+      {"ingredient": "mint", "weight": 5},
+      {"ingredient": "soda", "weight": 200}
+    ]
+  },
+  {
+    "code": "drinks_09",
+    "name": "Вишнёвый лимонад",
+    "category": "drinks",
+    "price": 320,
+    "portion_weight": 283,
+    "recipe": [
+      {"ingredient": "cherryfruit", "weight": 65},
+      {"ingredient": "soda", "weight": 180},
+      {"ingredient": "lemonjuice", "weight": 20},
+      {"ingredient": "sugar", "weight": 15},
+      {"ingredient": "mint", "weight": 3}
+    ]
+  },
+  {
+    "code": "drinks_10",
+    "name": "Холодный зелёный чай с малиной",
+    "category": "drinks",
+    "price": 290,
+    "portion_weight": 290,
+    "recipe": [
+      {"ingredient": "green", "weight": 220},
+      {"ingredient": "rasp", "weight": 45},
+      {"ingredient": "lime", "weight": 15},
+      {"ingredient": "honey", "weight": 10}
+    ]
+  }
+]
