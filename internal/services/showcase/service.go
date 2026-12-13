@@ -77,7 +77,6 @@ func (s *Service) Home(ctx context.Context) (entity.Home, error) {
 			return entity.Home{}, fmt.Errorf("showcase.Home.dayDetails: %w", err)
 		}
 		dishrules.Price(&day[0], now)
-		dishrules.Nutrition(&day[0])
 		dishrules.Public(&day[0])
 		home.DishOfDay = &day[0]
 	}

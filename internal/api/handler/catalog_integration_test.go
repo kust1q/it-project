@@ -3,8 +3,8 @@ package handler
 import (
 	"bytes"
 	"context"
-	"errors"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -21,8 +21,8 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"project/internal/config"
-	"project/internal/domain/errs"
 	"project/internal/domain/entity"
+	"project/internal/domain/errs"
 	"project/internal/repository/postgres"
 	"project/internal/services/allergens"
 	"project/internal/services/auth"
@@ -220,12 +220,12 @@ func TestCatalogAdminIntegration(t *testing.T) {
 		t.Fatal("missing category ID")
 	}
 	var categories []categoryResponse
-	decode(request("GET", "/api/v1/categories", "", 200, false), &categories)
+	decode(request("GET", "/api/v1/public/categories", "", 200, false), &categories)
 	if !slices.Contains(categories, category) {
 		t.Fatalf("category %d missing from public menu", category.ID)
 	}
 	var publicCategory categoryResponse
-	decode(request("GET", fmt.Sprintf("/api/v1/categories/%d", category.ID), "", 200, false), &publicCategory)
+	decode(request("GET", fmt.Sprintf("/api/v1/public/categories/%d", category.ID), "", 200, false), &publicCategory)
 	if publicCategory != category {
 		t.Fatalf("public category = %+v, want %+v", publicCategory, category)
 	}
@@ -385,7 +385,7 @@ func TestCatalogAdminIntegration(t *testing.T) {
 		checkLinks(ingredientResponse{Allergens: *d.Allergens}, ids...)
 	}
 	checkDish(dp, true, 170, 20, 10, 40, 2, a.ID, b.ID)
-	publicPath := fmt.Sprintf("/api/v1/dishes/%d", dishResult.ID)
+	publicPath := fmt.Sprintf("/api/v1/public/dishes/%d", dishResult.ID)
 	checkDish(publicPath, false, 170, 20, 10, 40, 2, a.ID, b.ID)
 	var renamed dishResponse
 	decode(request("GET", publicPath, "", 200, false), &renamed)
@@ -411,7 +411,13 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	checkDish(publicPath, false, 250, 25, 12, 45, 2, a.ID)
 	request("PATCH", pathID("allergens", a.ID), fmt.Sprintf(`{"name":%q}`, prefix+"Renamed"), 200, true)
 	var publicDish dishResponse
-	decode(request("GET", publicPath, "", 200, false), &publicDish)
+	publicBody := request("GET", publicPath, "", 200, false)
+	var publicFields map[string]json.RawMessage
+	decode(publicBody, &publicFields)
+	if _, ok := publicFields["version"]; ok {
+		t.Fatal("public dish exposes the editing version")
+	}
+	decode(publicBody, &publicDish)
 	if publicDish.Allergens == nil || len(*publicDish.Allergens) != 1 || (*publicDish.Allergens)[0].Name != prefix+"Renamed" {
 		t.Fatalf("stale allergen: %v", publicDish.Allergens)
 	}

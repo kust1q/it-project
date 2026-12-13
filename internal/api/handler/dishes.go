@@ -7,11 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"project/internal/domain/errs"
-
 	"github.com/gin-gonic/gin"
 
 	"project/internal/domain/entity"
+	"project/internal/domain/errs"
 )
 
 func (h *Handler) getVisibleDish(c *gin.Context) {
@@ -86,6 +85,41 @@ func (h *Handler) deleteDish(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+func (h *Handler) saveDish(c *gin.Context, id int64) {
+	var request dishRequest
+	if !bindJSON(c, &request) {
+		return
+	}
+	d := request.dish()
+	saved, err := h.deps.Dishes.SaveDish(c.Request.Context(), adminID(c), id, d)
+	if err != nil {
+		h.respond(c, nil, err)
+		return
+	}
+	status := http.StatusOK
+	if id == 0 {
+		status = http.StatusCreated
+	}
+	c.JSON(status, gin.H{"id": saved})
+}
+
+func (h *Handler) dishState(c *gin.Context, state string) {
+	id, ok := idParam(c)
+	if !ok {
+		return
+	}
+	var body dishStateRequest
+	if c.ShouldBindJSON(&body) != nil || body.Enabled == nil {
+		invalid(c)
+		return
+	}
+	if err := h.deps.Dishes.SetDishState(c.Request.Context(), adminID(c), id, state, *body.Enabled); err != nil {
+		h.respond(c, nil, err)
+		return
+	}
+	c.Status(http.StatusNoContent)
+}
+
 func dishFilter(c *gin.Context) (entity.DishFilter, bool) {
 	page, limit, ok := pagination(c)
 	if !ok {
@@ -122,41 +156,6 @@ func dishManagementFilter(c *gin.Context) (entity.DishFilter, bool) {
 		invalid(c)
 		return entity.DishFilter{}, false
 	}
-}
-
-func (h *Handler) saveDish(c *gin.Context, id int64) {
-	var request dishRequest
-	if !bindJSON(c, &request) {
-		return
-	}
-	d := request.dish()
-	saved, err := h.deps.Dishes.SaveDish(c.Request.Context(), adminID(c), id, d)
-	if err != nil {
-		h.respond(c, nil, err)
-		return
-	}
-	status := http.StatusOK
-	if id == 0 {
-		status = http.StatusCreated
-	}
-	c.JSON(status, gin.H{"id": saved})
-}
-
-func (h *Handler) dishState(c *gin.Context, state string) {
-	id, ok := idParam(c)
-	if !ok {
-		return
-	}
-	var body dishStateRequest
-	if c.ShouldBindJSON(&body) != nil || body.Enabled == nil {
-		invalid(c)
-		return
-	}
-	if err := h.deps.Dishes.SetDishState(c.Request.Context(), adminID(c), id, state, *body.Enabled); err != nil {
-		h.respond(c, nil, err)
-		return
-	}
-	c.Status(http.StatusNoContent)
 }
 
 func (r *dishRequest) UnmarshalJSON(data []byte) error {

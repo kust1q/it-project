@@ -55,7 +55,7 @@ func (r *PostgresRepository) CreateAllergen(ctx context.Context, in entity.Aller
 		RETURNING id, name
 	`
 	var item allergenRow
-	err := r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	err := r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		return sqlx.GetContext(ctx, tx, &item, query, in.Name)
 	})
 	if err != nil {
@@ -72,7 +72,7 @@ func (r *PostgresRepository) UpdateAllergen(ctx context.Context, id int64, in en
 		RETURNING id, name
 	`
 	var item allergenRow
-	err := r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	err := r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		return sqlx.GetContext(ctx, tx, &item, query, id, in.Name)
 	})
 	if err != nil {
@@ -83,7 +83,7 @@ func (r *PostgresRepository) UpdateAllergen(ctx context.Context, id int64, in en
 
 func (r *PostgresRepository) DeleteAllergen(ctx context.Context, id int64) error {
 	const query = `DELETE FROM allergens WHERE id = $1 RETURNING id`
-	err := r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	err := r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		return tx.QueryRowxContext(ctx, query, id).Scan(&id)
 	})
 	if err != nil {

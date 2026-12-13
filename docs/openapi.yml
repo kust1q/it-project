@@ -1,0 +1,1823 @@
+openapi: 3.0.3
+info:
+  title: Информационная система ресторана
+  version: 1.0.0
+servers:
+- url: /
+tags:
+- name: Состояние сервиса
+- name: Публичное меню
+- name: Публичная витрина
+- name: Админка · Сессия
+- name: Админка · Ресторан
+- name: Админка · Категории
+- name: Админка · Блюда
+- name: Админка · Ингредиенты
+- name: Админка · Аллергены
+- name: Админка · Акции
+- name: Админка · Фотографии
+- name: Админка · Отчёты
+paths:
+  /health:
+    get:
+      tags: [Состояние сервиса]
+      summary: Проверить доступность HTTP-сервера
+      responses:
+        '200':
+          description: Успешно
+  /api/v1/public/categories:
+    get:
+      tags: [Публичное меню]
+      summary: Получить категории меню
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Category'}
+                nullable: true
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/public/categories/{id}:
+    get:
+      tags: [Публичное меню]
+      summary: Получить категорию меню
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Category'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/public/dishes:
+    get:
+      tags: [Публичное меню]
+      summary: Получить видимые блюда
+      parameters:
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      - {$ref: '#/components/parameters/Search'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, -name, price, -price, newest]}
+      - {$ref: '#/components/parameters/CategoryId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DishPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/public/dishes/{id}:
+    get:
+      tags: [Публичное меню]
+      summary: Получить видимое блюдо
+      description: Успешное получение карточки считается просмотром.
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Dish'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/public/info:
+    get:
+      tags: [Публичная витрина]
+      summary: Получить информацию о ресторане
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Restaurant'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/public/home:
+    get:
+      tags: [Публичная витрина]
+      summary: Получить главную страницу
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Home'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/public/photos/{kind}/{id}:
+    get:
+      tags: [Публичная витрина]
+      summary: Получить публичное фото
+      parameters:
+      - {$ref: '#/components/parameters/PhotoKind'}
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+            image/png:
+              schema: {type: string, format: binary}
+            image/webp:
+              schema: {type: string, format: binary}
+        '400': {$ref: '#/components/responses/Error400'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/login:
+    post:
+      tags: [Админка · Сессия]
+      summary: Открыть сессию администратора
+      description: Время жизни сессии по умолчанию — один час.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Login'}
+      responses:
+        '204':
+          description: Без тела ответа
+          headers:
+            Set-Cookie:
+              description: Устанавливает или удаляет HttpOnly cookie admin_session.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/me:
+    get:
+      tags: [Админка · Сессия]
+      summary: Получить текущего администратора
+      security:
+      - AdminSession: []
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Admin'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/logout:
+    post:
+      tags: [Админка · Сессия]
+      summary: Закрыть текущую сессию
+      security:
+      - AdminSession: []
+      responses:
+        '204':
+          description: Без тела ответа
+          headers:
+            Set-Cookie:
+              description: Устанавливает или удаляет HttpOnly cookie admin_session.
+              schema: {type: string}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/categories:
+    get:
+      tags: [Админка · Категории]
+      summary: Список для администрирования — категория
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      - {$ref: '#/components/parameters/Search'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, -name, position, -position]}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CategoryPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      tags: [Админка · Категории]
+      summary: Создание — категория
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryCreate'}
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Category'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/categories/{id}:
+    get:
+      tags: [Админка · Категории]
+      summary: Просмотр — категория
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Category'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+    patch:
+      tags: [Админка · Категории]
+      summary: Изменение — категория
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CategoryPatch'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Category'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      tags: [Админка · Категории]
+      summary: Удаление — категория
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/allergens:
+    get:
+      tags: [Админка · Аллергены]
+      summary: Список для администрирования — аллерген
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      - {$ref: '#/components/parameters/Search'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, -name]}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AllergenPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      tags: [Админка · Аллергены]
+      summary: Создание — аллерген
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AllergenInput'}
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Allergen'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/allergens/{id}:
+    get:
+      tags: [Админка · Аллергены]
+      summary: Просмотр — аллерген
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Allergen'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+    patch:
+      tags: [Админка · Аллергены]
+      summary: Изменение — аллерген
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/AllergenInput'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Allergen'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      tags: [Админка · Аллергены]
+      summary: Удаление — аллерген
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/ingredients:
+    get:
+      tags: [Админка · Ингредиенты]
+      summary: Список для администрирования — ингредиент
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      - {$ref: '#/components/parameters/Search'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, -name, calories, -calories]}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IngredientPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      tags: [Админка · Ингредиенты]
+      summary: Создание — ингредиент
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/IngredientCreate'}
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Ingredient'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/ingredients/{id}:
+    get:
+      tags: [Админка · Ингредиенты]
+      summary: Просмотр — ингредиент
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Ingredient'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+    patch:
+      tags: [Админка · Ингредиенты]
+      summary: Изменение — ингредиент
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/IngredientPatch'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Ingredient'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      tags: [Админка · Ингредиенты]
+      summary: Удаление — ингредиент
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/promotions:
+    get:
+      tags: [Админка · Акции]
+      summary: Список для администрирования — акция
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      - {$ref: '#/components/parameters/Search'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, -name, starts_at, -starts_at, discount_percent, -discount_percent]}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedPromotionPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      tags: [Админка · Акции]
+      summary: Создание — акция
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PromotionInput'}
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedPromotion'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/promotions/{id}:
+    get:
+      tags: [Админка · Акции]
+      summary: Просмотр — акция
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedPromotion'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+    put:
+      tags: [Админка · Акции]
+      summary: Изменение — акция
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PromotionInput'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedPromotion'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      tags: [Админка · Акции]
+      summary: Удаление — акция
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/dishes:
+    get:
+      tags: [Админка · Блюда]
+      summary: Получить блюда для администрирования
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      - {$ref: '#/components/parameters/Search'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, -name, price, -price, newest]}
+      - {$ref: '#/components/parameters/CategoryId'}
+      - name: status
+        in: query
+        description: Для архивированных блюд используется archived, даже если срок стопа ещё действует.
+        schema: {type: string, enum: [active, stopped, archived]}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedDishPage'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+    post:
+      tags: [Админка · Блюда]
+      summary: Создать блюдо
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DishCreate'}
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Id'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/dishes/{id}:
+    get:
+      tags: [Админка · Блюда]
+      summary: Получить карточку блюда для редактирования
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ManagedDish'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+    patch:
+      tags: [Админка · Блюда]
+      summary: Сохранить изменения блюда
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DishPatch'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Id'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      tags: [Админка · Блюда]
+      summary: Удалить блюдо
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/dishes/{id}/stop:
+    put:
+      tags: [Админка · Блюда]
+      summary: Изменить состояние стоп-листа
+      security:
+      - AdminSession: []
+      description: enabled=true скрывает блюдо до конца текущего дня по Москве.
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DishState'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/dishes/{id}/archive:
+    put:
+      tags: [Админка · Блюда]
+      summary: Изменить состояние архива
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/DishState'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/dishes/{id}/photos:
+    post:
+      tags: [Админка · Фотографии]
+      summary: Загрузить фото блюда
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: '#/components/schemas/PhotoUpload'}
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Photo'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/info:
+    patch:
+      tags: [Админка · Ресторан]
+      summary: Сохранить информацию о ресторане
+      security:
+      - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RestaurantPatch'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Id'}
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Id'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/info/{id}/photos:
+    post:
+      tags: [Админка · Фотографии]
+      summary: Загрузить фото ресторана
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PathId'}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: '#/components/schemas/PhotoUpload'}
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Photo'}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '409': {$ref: '#/components/responses/Error409'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/photos/{kind}/{id}:
+    get:
+      tags: [Админка · Фотографии]
+      summary: Получить фото в админке
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PhotoKind'}
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+            image/png:
+              schema: {type: string, format: binary}
+            image/webp:
+              schema: {type: string, format: binary}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+    delete:
+      tags: [Админка · Фотографии]
+      summary: Удалить фото
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/PhotoKind'}
+      - {$ref: '#/components/parameters/PathId'}
+      responses:
+        '204':
+          description: Без тела ответа
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '404': {$ref: '#/components/responses/Error404'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/reports/views:
+    get:
+      tags: [Админка · Отчёты]
+      summary: Динамика просмотров
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/ReportFormat'}
+      - {$ref: '#/components/parameters/FromDate'}
+      - {$ref: '#/components/parameters/ToDate'}
+      - name: grain
+        in: query
+        schema: {type: string, enum: [day, week], default: day}
+      - name: dish_id
+        in: query
+        schema: {type: integer, format: int64, minimum: 1}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DishViewsReport'}
+            text/csv:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+            application/vnd.oasis.opendocument.spreadsheet:
+              schema: {type: string, format: binary}
+          headers:
+            Content-Disposition:
+              description: Имя файла для CSV, XLSX и ODS.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/reports/popularity:
+    get:
+      tags: [Админка · Отчёты]
+      summary: Популярность блюд
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/ReportFormat'}
+      - {$ref: '#/components/parameters/FromDate'}
+      - {$ref: '#/components/parameters/ToDate'}
+      - {$ref: '#/components/parameters/CategoryId'}
+      - name: status
+        in: query
+        schema: {type: string, enum: [all, active, stopped, archived, deleted], default: all}
+      - name: min_category_views
+        in: query
+        schema: {type: integer, format: int64, minimum: 0}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/DishPopularityReport'}
+            text/csv:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+            application/vnd.oasis.opendocument.spreadsheet:
+              schema: {type: string, format: binary}
+          headers:
+            Content-Disposition:
+              description: Имя файла для CSV, XLSX и ODS.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/reports/menu-composition:
+    get:
+      tags: [Админка · Отчёты]
+      summary: Состав меню
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/ReportFormat'}
+      - {$ref: '#/components/parameters/CategoryId'}
+      - {$ref: '#/components/parameters/AllergenId'}
+      - name: min_calories
+        in: query
+        schema: {type: number}
+      - name: max_calories
+        in: query
+        schema: {type: number}
+      - {$ref: '#/components/parameters/ReportDishStatus'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/MenuCompositionReport'}
+            text/csv:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+            application/vnd.oasis.opendocument.spreadsheet:
+              schema: {type: string, format: binary}
+          headers:
+            Content-Disposition:
+              description: Имя файла для CSV, XLSX и ODS.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/reports/allergens:
+    get:
+      tags: [Админка · Отчёты]
+      summary: Распространённость аллергенов
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/ReportFormat'}
+      - {$ref: '#/components/parameters/CategoryId'}
+      - {$ref: '#/components/parameters/AllergenId'}
+      - {$ref: '#/components/parameters/ReportDishStatus'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AllergenPrevalenceReport'}
+            text/csv:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+            application/vnd.oasis.opendocument.spreadsheet:
+              schema: {type: string, format: binary}
+          headers:
+            Content-Disposition:
+              description: Имя файла для CSV, XLSX и ODS.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/reports/ingredients:
+    get:
+      tags: [Админка · Отчёты]
+      summary: Использование ингредиентов
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/ReportFormat'}
+      - {$ref: '#/components/parameters/CategoryId'}
+      - name: ingredient_id
+        in: query
+        schema: {type: integer, format: int64, minimum: 1}
+      - name: only_unused
+        in: query
+        schema: {type: boolean, default: false}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/IngredientUsageReport'}
+            text/csv:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+            application/vnd.oasis.opendocument.spreadsheet:
+              schema: {type: string, format: binary}
+          headers:
+            Content-Disposition:
+              description: Имя файла для CSV, XLSX и ODS.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/reports/export:
+    get:
+      tags: [Админка · Отчёты]
+      summary: Скачать все отчёты в одной книге XLSX
+      description: Книга содержит шесть листов. Параметры периода применяются к динамике просмотров, популярности и истории изменений. История изменений выгружается целиком за выбранный период. Если строки отчёта превышают лимит листа XLSX, API возвращает ошибку xlsx_row_limit.
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/FromDate'}
+      - {$ref: '#/components/parameters/ToDate'}
+      responses:
+        '200':
+          description: Книга reports.xlsx
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+          headers:
+            Content-Disposition:
+              description: Имя скачиваемого файла.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+  /api/v1/admin/reports/audit:
+    get:
+      tags: [Админка · Отчёты]
+      summary: История изменений
+      security:
+      - AdminSession: []
+      parameters:
+      - {$ref: '#/components/parameters/ReportFormat'}
+      - {$ref: '#/components/parameters/FromDate'}
+      - {$ref: '#/components/parameters/ToDate'}
+      - name: admin_id
+        in: query
+        schema: {type: integer, format: int64, minimum: 1}
+      - name: entity_id
+        in: query
+        schema: {type: integer, format: int64, minimum: 1}
+      - name: entity_type
+        in: query
+        schema: {type: string}
+      - name: operation
+        in: query
+        schema: {type: string, enum: [INSERT, UPDATE, DELETE]}
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      responses:
+        '200':
+          description: Успешно
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ChangeHistoryReport'}
+            text/csv:
+              schema: {type: string, format: binary}
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema: {type: string, format: binary}
+            application/vnd.oasis.opendocument.spreadsheet:
+              schema: {type: string, format: binary}
+          headers:
+            Content-Disposition:
+              description: Имя файла для CSV, XLSX и ODS.
+              schema: {type: string}
+        '400': {$ref: '#/components/responses/Error400'}
+        '401': {$ref: '#/components/responses/Error401'}
+        '500': {$ref: '#/components/responses/Error500'}
+components:
+  securitySchemes:
+    AdminSession:
+      type: apiKey
+      in: cookie
+      name: admin_session
+  parameters:
+    PathId:
+      name: id
+      in: path
+      required: true
+      schema: {type: integer, format: int64, minimum: 1}
+    PhotoKind:
+      name: kind
+      in: path
+      required: true
+      schema: {type: string, enum: [dishes, restaurant]}
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, minimum: 1, default: 1}
+    Limit:
+      name: limit
+      in: query
+      schema: {type: integer, minimum: 1, default: 20}
+    Search:
+      name: search
+      in: query
+      schema: {type: string}
+    CategoryId:
+      name: category_id
+      in: query
+      schema: {type: integer, format: int64, minimum: 1}
+    AllergenId:
+      name: allergen_id
+      in: query
+      schema: {type: integer, format: int64, minimum: 1}
+    ReportDishStatus:
+      name: status
+      in: query
+      schema: {type: string, enum: [all, active, stopped, archived], default: all}
+    ReportFormat:
+      name: format
+      in: query
+      description: CSV использует разделитель «;». Табличные форматы возвращаются как файлы.
+      schema: {type: string, enum: [json, csv, xlsx, ods], default: json}
+    FromDate:
+      name: from
+      in: query
+      description: Начало периода по Москве. По умолчанию за 29 дней до даты окончания.
+      schema: {type: string, format: date}
+    ToDate:
+      name: to
+      in: query
+      description: Последний день периода по Москве. По умолчанию текущий день.
+      schema: {type: string, format: date}
+  responses:
+    Error400:
+      description: Некорректные данные запроса
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Error401:
+      description: Требуется действующая сессия администратора
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Error404:
+      description: Объект не найден
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Error409:
+      description: Конфликт данных
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Error500:
+      description: Внутренняя ошибка
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          properties:
+            code: {type: string}
+            message: {type: string}
+    Id:
+      type: object
+      required:
+      - id
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+    Login:
+      type: object
+      required:
+      - login
+      - password
+      properties:
+        login: {type: string, minLength: 1}
+        password: {type: string, format: password, minLength: 1}
+    Admin:
+      type: object
+      required:
+      - id
+      - login
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        login: {type: string}
+    Category:
+      type: object
+      required:
+      - id
+      - name
+      - position
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        name: {type: string}
+        position: {type: integer, minimum: 0}
+    CategoryCreate:
+      type: object
+      required:
+      - name
+      properties:
+        name: {type: string, minLength: 1}
+        position: {type: integer, minimum: 0}
+    CategoryPatch:
+      type: object
+      properties:
+        name: {type: string, minLength: 1}
+        position: {type: integer, minimum: 0}
+      minProperties: 1
+    Allergen:
+      type: object
+      required:
+      - id
+      - name
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        name: {type: string}
+    AllergenInput:
+      type: object
+      required:
+      - name
+      properties:
+        name: {type: string, minLength: 1}
+    Ingredient:
+      type: object
+      required:
+      - id
+      - name
+      - calories
+      - protein
+      - fat
+      - carbohydrates
+      - allergens
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        name: {type: string}
+        calories: {type: number}
+        protein: {type: number}
+        fat: {type: number}
+        carbohydrates: {type: number}
+        allergens:
+          type: array
+          items: {$ref: '#/components/schemas/Allergen'}
+          nullable: true
+    IngredientCreate:
+      type: object
+      required:
+      - name
+      - calories
+      - protein
+      - fat
+      - carbohydrates
+      properties:
+        name: {type: string, minLength: 1}
+        calories: {type: number}
+        protein: {type: number}
+        fat: {type: number}
+        carbohydrates: {type: number}
+        allergen_ids:
+          type: array
+          items: {type: integer, format: int64, minimum: 1}
+    IngredientPatch:
+      type: object
+      properties:
+        name: {type: string, minLength: 1}
+        calories: {type: number}
+        protein: {type: number}
+        fat: {type: number}
+        carbohydrates: {type: number}
+        allergen_ids:
+          type: array
+          items: {type: integer, format: int64, minimum: 1}
+      minProperties: 1
+    DishIngredient:
+      type: object
+      required:
+      - id
+      - name
+      - weight
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        name: {type: string}
+        weight: {type: number}
+    DishIngredientInput:
+      type: object
+      required:
+      - ingredient_id
+      - weight
+      properties:
+        ingredient_id: {type: integer, format: int64, minimum: 1}
+        weight: {type: number, minimum: 0, exclusiveMinimum: true}
+    Nutrition:
+      type: object
+      required:
+      - is_manual
+      - calories
+      - protein
+      - fat
+      - carbohydrates
+      properties:
+        is_manual: {type: boolean}
+        calories: {type: number, nullable: true}
+        protein: {type: number, nullable: true}
+        fat: {type: number, nullable: true}
+        carbohydrates: {type: number, nullable: true}
+    NutritionInput:
+      type: object
+      required:
+      - is_manual
+      properties:
+        is_manual: {type: boolean}
+        calories: {type: number}
+        protein: {type: number}
+        fat: {type: number}
+        carbohydrates: {type: number}
+      description: В ручном режиме обязательны все четыре показателя. Автоматический режим сохраняет предыдущие
+        ручные значения.
+    DishState:
+      type: object
+      required:
+      - enabled
+      properties:
+        enabled: {type: boolean}
+    Photo:
+      type: object
+      required:
+      - id
+      - object_key
+      - position
+      - url
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        object_key: {type: string}
+        url: {type: string}
+        position: {type: integer, minimum: 0}
+        is_primary: {type: boolean}
+        caption: {type: string}
+    PhotoUpload:
+      type: object
+      required:
+      - file
+      properties:
+        file: {type: string, format: binary}
+        position: {type: integer, minimum: 0}
+        is_primary: {type: boolean}
+        caption: {type: string}
+      description: JPEG, PNG или WebP до 10 МиБ. is_primary применяется к фото блюда, caption — к фото ресторана.
+    Promotion:
+      type: object
+      required:
+      - id
+      - name
+      - discount_percent
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        name: {type: string}
+        discount_percent: {type: number}
+    PromotionInput:
+      type: object
+      required:
+      - name
+      - discount_percent
+      - starts_at
+      - ends_at
+      - is_enabled
+      - applies_to_all
+      properties:
+        name: {type: string, minLength: 1}
+        discount_percent: {type: number, minimum: 0, exclusiveMinimum: true, maximum: 100, exclusiveMaximum: true}
+        starts_at: {type: string, format: date-time}
+        ends_at: {type: string, format: date-time}
+        is_enabled: {type: boolean}
+        applies_to_all: {type: boolean}
+        dish_ids:
+          type: array
+          items: {type: integer, format: int64, minimum: 1}
+      description: При applies_to_all=false требуется непустой список dish_ids. При applies_to_all=true список должен
+        быть пустым или отсутствовать.
+    ManagedPromotion:
+      type: object
+      required:
+      - id
+      - name
+      - discount_percent
+      - starts_at
+      - ends_at
+      - is_enabled
+      - applies_to_all
+      - dish_ids
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        name: {type: string, minLength: 1}
+        discount_percent: {type: number, minimum: 0, exclusiveMinimum: true, maximum: 100, exclusiveMaximum: true}
+        starts_at: {type: string, format: date-time}
+        ends_at: {type: string, format: date-time}
+        is_enabled: {type: boolean}
+        applies_to_all: {type: boolean}
+        dish_ids:
+          type: array
+          items: {type: integer, format: int64, minimum: 1}
+          nullable: true
+    Dish:
+      type: object
+      required:
+      - id
+      - category_id
+      - name
+      - description
+      - portion_weight
+      - price
+      - final_price
+      - is_signature
+      - photos
+      - promotions
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        category_id: {type: integer, format: int64, nullable: true}
+        name: {type: string, nullable: true}
+        description: {type: string, nullable: true}
+        portion_weight: {type: number, nullable: true}
+        price: {type: number, nullable: true}
+        final_price: {type: number}
+        is_signature: {type: boolean, nullable: true}
+        photos:
+          type: array
+          items: {$ref: '#/components/schemas/Photo'}
+          nullable: true
+        ingredients:
+          type: array
+          items: {$ref: '#/components/schemas/DishIngredient'}
+        allergens:
+          type: array
+          items: {$ref: '#/components/schemas/Allergen'}
+        nutrition: {$ref: '#/components/schemas/Nutrition'}
+        promotions:
+          type: array
+          items: {$ref: '#/components/schemas/Promotion'}
+          nullable: true
+    ManagedDish:
+      allOf:
+      - {$ref: '#/components/schemas/Dish'}
+      - type: object
+        required:
+        - version
+        - stopped_until
+        - signature_since
+        properties:
+          version: {type: integer, format: int64, minimum: 1}
+          manual_nutrition: {$ref: '#/components/schemas/Nutrition'}
+          is_archived: {type: boolean}
+          created_at: {type: string, format: date-time}
+          stopped_until: {type: string, format: date-time, nullable: true}
+          signature_since: {type: string, format: date-time, nullable: true}
+    DishCreate:
+      type: object
+      required:
+      - category_id
+      - name
+      - portion_weight
+      - price
+      properties:
+        category_id: {type: integer, format: int64, minimum: 1}
+        name: {type: string, minLength: 1}
+        description: {type: string}
+        portion_weight: {type: number, minimum: 0, exclusiveMinimum: true}
+        price: {type: number, minimum: 0, exclusiveMinimum: true}
+        is_signature: {type: boolean}
+        ingredients:
+          type: array
+          items: {$ref: '#/components/schemas/DishIngredientInput'}
+        nutrition: {$ref: '#/components/schemas/NutritionInput'}
+    DishPatch:
+      type: object
+      required:
+      - version
+      properties:
+        version: {type: integer, format: int64, minimum: 1}
+        category_id: {type: integer, format: int64, minimum: 1}
+        name: {type: string, minLength: 1}
+        description: {type: string}
+        portion_weight: {type: number, minimum: 0, exclusiveMinimum: true}
+        price: {type: number, minimum: 0, exclusiveMinimum: true}
+        is_signature: {type: boolean}
+        ingredients:
+          type: array
+          items: {$ref: '#/components/schemas/DishIngredientInput'}
+        nutrition: {$ref: '#/components/schemas/NutritionInput'}
+      description: Передайте version из карточки администратора. Устаревшая версия даёт 409. Повторная отправка тех же данных не меняет версию. Пустой массив ingredients
+        очищает состав.
+    ContactInput:
+      type: object
+      required:
+      - type
+      - value
+      properties:
+        type: {type: string}
+        value: {type: string, minLength: 1}
+    Contact:
+      type: object
+      required:
+      - id
+      - type
+      - value
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        type: {type: string}
+        value: {type: string}
+    WorkingTime:
+      type: object
+      required:
+      - day_of_week
+      - open_time
+      - close_time
+      properties:
+        day_of_week: {type: integer, minimum: 1, maximum: 7}
+        open_time: {type: string, example: '12:00'}
+        close_time: {type: string, example: '12:00'}
+    RestaurantPatch:
+      type: object
+      properties:
+        name: {type: string}
+        description: {type: string}
+        address: {type: string}
+        contacts:
+          type: array
+          items: {$ref: '#/components/schemas/ContactInput'}
+        working_time:
+          type: array
+          items: {$ref: '#/components/schemas/WorkingTime'}
+      description: При первом сохранении обязательны name и address. Переданный массив заменяет список целиком,
+        пустой массив очищает его.
+    Restaurant:
+      type: object
+      required:
+      - id
+      - name
+      - description
+      - address
+      - contacts
+      - working_time
+      - photos
+      properties:
+        id: {type: integer, format: int64, minimum: 1}
+        name: {type: string}
+        description: {type: string}
+        address: {type: string}
+        contacts:
+          type: array
+          items: {$ref: '#/components/schemas/Contact'}
+          nullable: true
+        working_time:
+          type: array
+          items: {$ref: '#/components/schemas/WorkingTime'}
+          nullable: true
+        photos:
+          type: array
+          items: {$ref: '#/components/schemas/Photo'}
+          nullable: true
+    Home:
+      type: object
+      required:
+      - restaurant
+      - dish_of_day
+      - signature_dishes
+      - new_dishes
+      properties:
+        restaurant: {$ref: '#/components/schemas/Restaurant'}
+        dish_of_day:
+          type: object
+          nullable: true
+          properties:
+            id: {type: integer, format: int64, minimum: 1}
+            category_id: {type: integer, format: int64, nullable: true}
+            name: {type: string, nullable: true}
+            description: {type: string, nullable: true}
+            portion_weight: {type: number, nullable: true}
+            price: {type: number, nullable: true}
+            final_price: {type: number}
+            is_signature: {type: boolean, nullable: true}
+            photos:
+              type: array
+              items: {$ref: '#/components/schemas/Photo'}
+              nullable: true
+            ingredients:
+              type: array
+              items: {$ref: '#/components/schemas/DishIngredient'}
+            allergens:
+              type: array
+              items: {$ref: '#/components/schemas/Allergen'}
+            nutrition: {$ref: '#/components/schemas/Nutrition'}
+            promotions:
+              type: array
+              items: {$ref: '#/components/schemas/Promotion'}
+              nullable: true
+        signature_dishes:
+          type: array
+          items: {$ref: '#/components/schemas/Dish'}
+          nullable: true
+        new_dishes:
+          type: array
+          items: {$ref: '#/components/schemas/Dish'}
+          nullable: true
+    CategoryPage:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Category'}
+          nullable: true
+        page: {type: integer}
+        limit: {type: integer}
+    AllergenPage:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Allergen'}
+          nullable: true
+        page: {type: integer}
+        limit: {type: integer}
+    IngredientPage:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Ingredient'}
+          nullable: true
+        page: {type: integer}
+        limit: {type: integer}
+    DishPage:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/Dish'}
+          nullable: true
+        page: {type: integer}
+        limit: {type: integer}
+    ManagedDishPage:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ManagedDish'}
+          nullable: true
+        page: {type: integer}
+        limit: {type: integer}
+    ManagedPromotionPage:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ManagedPromotion'}
+          nullable: true
+        page: {type: integer}
+        limit: {type: integer}
+    DishViewsPeriod:
+      type: object
+      properties:
+        period_start: {type: string, format: date}
+        period_end: {type: string, format: date}
+        views: {type: integer, format: int64, minimum: 0}
+        unique_dishes: {type: integer, format: int64, minimum: 0}
+        views_change: {type: integer, format: int64, nullable: true}
+        views_change_percent: {type: number, nullable: true}
+    DishViewsReport:
+      type: object
+      required:
+      - meta
+      - periods
+      properties:
+        meta:
+          type: object
+          required:
+          - refreshed_at
+          properties:
+            refreshed_at: {type: string, format: date-time}
+        periods:
+          type: array
+          items: {$ref: '#/components/schemas/DishViewsPeriod'}
+    DishPopularityItem:
+      type: object
+      properties:
+        dish_id: {type: integer, format: int64, minimum: 1}
+        dish_name: {type: string}
+        category_id: {type: integer, format: int64, nullable: true}
+        category_name: {type: string, nullable: true}
+        dish_status: {type: string}
+        views: {type: integer, format: int64, minimum: 0}
+        view_share_percent: {type: number}
+        rank_position: {type: integer, format: int64, minimum: 1}
+        category_views: {type: integer, format: int64, minimum: 0}
+    MenuCompositionItem:
+      type: object
+      properties:
+        dish_id: {type: integer, format: int64, minimum: 1}
+        dish_name: {type: string}
+        category_id: {type: integer, format: int64, minimum: 1}
+        category_name: {type: string}
+        portion_weight: {type: number}
+        calories: {type: number}
+        protein: {type: number}
+        fat: {type: number}
+        carbohydrates: {type: number}
+        is_manual: {type: boolean}
+        dish_status: {type: string}
+        allergens:
+          type: array
+          items: {$ref: '#/components/schemas/Allergen'}
+          nullable: true
+    AllergenPrevalenceItem:
+      type: object
+      properties:
+        allergen_id: {type: integer, format: int64, minimum: 1}
+        allergen_name: {type: string}
+        ingredient_count: {type: integer, format: int64, minimum: 0}
+        dish_count: {type: integer, format: int64, minimum: 0}
+        menu_dish_count: {type: integer, format: int64, minimum: 0}
+        dish_share_percent: {type: number}
+    IngredientUsageItem:
+      type: object
+      properties:
+        ingredient_id: {type: integer, format: int64, minimum: 1}
+        ingredient_name: {type: string}
+        dish_count: {type: integer, format: int64, minimum: 0}
+        dishes:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - name
+            properties:
+              id: {type: integer, format: int64, minimum: 1}
+              name: {type: string}
+          nullable: true
+    DishPopularityReport:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/DishPopularityItem'}
+          nullable: true
+    MenuCompositionReport:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/MenuCompositionItem'}
+          nullable: true
+    AllergenPrevalenceReport:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/AllergenPrevalenceItem'}
+          nullable: true
+    IngredientUsageReport:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/IngredientUsageItem'}
+          nullable: true
+    ChangeHistoryItem:
+      type: object
+      properties:
+        audit_id: {type: integer, format: int64, minimum: 1}
+        changed_at: {type: string, format: date-time}
+        admin_id: {type: integer, format: int64, nullable: true}
+        admin_login: {type: string, nullable: true}
+        entity_type: {type: string}
+        entity_id: {type: integer, format: int64, minimum: 1}
+        operation: {type: string, enum: [INSERT, UPDATE, DELETE]}
+        old_data: {type: object, nullable: true, additionalProperties: true}
+        new_data: {type: object, nullable: true, additionalProperties: true}
+    ChangeHistoryReport:
+      type: object
+      required:
+      - items
+      - page
+      - limit
+      properties:
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/ChangeHistoryItem'}
+          nullable: true
+        page: {type: integer}
+        limit: {type: integer}

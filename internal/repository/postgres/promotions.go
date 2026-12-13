@@ -45,7 +45,7 @@ func getPromotion(ctx context.Context, q sqlx.QueryerContext, id int64) (entity.
 
 func (r *PostgresRepository) SavePromotion(ctx context.Context, id int64, in entity.PromotionInput) (entity.Promotion, error) {
 	var item entity.Promotion
-	err := r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	err := r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		if id == 0 {
 			if err := tx.GetContext(ctx, &id, `INSERT INTO promotions (name, discount_percent, starts_at, ends_at, is_enabled, applies_to_all)
     VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`, in.Name, in.DiscountPercent, in.StartsAt, in.EndsAt, in.IsEnabled, in.AppliesToAll); err != nil {
@@ -75,7 +75,7 @@ func (r *PostgresRepository) SavePromotion(ctx context.Context, id int64, in ent
 }
 
 func (r *PostgresRepository) DeletePromotion(ctx context.Context, id int64) error {
-	return r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	return r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		var deleted int64
 		if err := tx.GetContext(ctx, &deleted, `DELETE FROM promotions WHERE id=$1 RETURNING id`, id); err != nil {
 			return fmt.Errorf("postgres.DeletePromotion.delete: %w", writeError(notFound(err), errs.ErrConflict))

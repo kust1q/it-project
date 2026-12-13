@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"strings"
 	"testing"
 	"time"
 
@@ -153,7 +152,7 @@ func TestDishNutritionIntegration(t *testing.T) {
 		card := request("GET", path, "", 200, true)
 		return request("PATCH", path, withDishVersion(t, card, body), want, true)
 	}
-	public := fmt.Sprintf("/api/v1/dishes/%d", id)
+	public := fmt.Sprintf("/api/v1/public/dishes/%d", id)
 	read := func(path string, auth bool) dishResponse {
 		t.Helper()
 		var d dishResponse
@@ -211,29 +210,25 @@ func TestDishNutritionIntegration(t *testing.T) {
 		t.Fatal("combined composition and manual nutrition update failed")
 	}
 	stored(true, true)
-	before := countAudit()
-	patchDish(`{"nutrition":`+manual+`}`, 200)
-
-	if got := countAudit(); got != before+1 {
-		t.Fatalf("repeated nutrition PATCH: expected one version audit row, got %d new rows", got-before)
+	currentDishRows := func() string {
+		t.Helper()
+		var rows string
+		if err := db.GetContext(ctx, &rows, `
+  SELECT concat_ws('|', d.version, d.ctid, n.ctid, di.ctid)
+  FROM dishes d JOIN dish_nutrition n ON n.dish_id = d.id
+  JOIN dish_ingredients di ON di.dish_id = d.id WHERE d.id = $1`, id); err != nil {
+			t.Fatal(err)
+		}
+		return rows
 	}
-
-	var versionOnly bool
-	err = db.GetContext(ctx, &versionOnly, `
-		SELECT entity_type = 'dishes'
-		   AND entity_id = $2
-		   AND operation = 'UPDATE'
-		   AND (old_data - 'version') = (new_data - 'version')
-		   AND (new_data->>'version')::bigint = (old_data->>'version')::bigint + 1
-		FROM audit_log
-		WHERE admin_id = $1
-		ORDER BY id DESC
-		LIMIT 1`, actor, id)
-	if err != nil {
-		t.Fatal(err)
+	before, beforeRows := countAudit(), currentDishRows()
+	patchDish(fmt.Sprintf(`{"price":100,"ingredients":[{"ingredient_id":%d,"weight":2}],"nutrition":%s}`, i, manual), 200)
+	patchDish(`{}`, 200)
+	if got := countAudit(); got != before {
+		t.Fatalf("unchanged dish PATCH created %d audit records", got-before)
 	}
-	if !versionOnly {
-		t.Fatal("repeated nutrition PATCH changed more than the dish version")
+	if got := currentDishRows(); got != beforeRows {
+		t.Fatalf("unchanged dish PATCH rewrote stored rows: before=%s after=%s", beforeRows, got)
 	}
 	request("PATCH", fmt.Sprintf("%s/ingredients/%d", base, i), `{"calories":200}`, 200, true)
 	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i), 200)
@@ -268,7 +263,8 @@ func TestDishNutritionIntegration(t *testing.T) {
 			Carbohydrates: &zero,
 		},
 	})
-	if err == nil || !strings.Contains(err.Error(), "postgres.writeDish.nutrition:") {
+	var constraintErr *pq.Error
+	if !errors.As(err, &constraintErr) || constraintErr.Code != "23514" || constraintErr.Constraint != "dish_nutrition_values_check" {
 		t.Fatalf("expected database constraint error: %v", err)
 	}
 	after, err := repo.GetDish(ctx, id)

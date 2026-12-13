@@ -89,3 +89,11 @@ func intQuery(c *gin.Context, name string, fallback int) (int, error) {
 	}
 	return fallback, nil
 }
+
+func (h *Handler) health(c *gin.Context) {
+	c.Status(http.StatusOK)
+}
+
+func (h *Handler) notFound(c *gin.Context) {
+	errorResponse(c, http.StatusNotFound, "not_found", "Endpoint not found")
+}

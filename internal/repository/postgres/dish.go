@@ -2,6 +2,8 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
+	"errors"
 	"fmt"
 	"time"
 
@@ -10,9 +12,6 @@ import (
 
 	"project/internal/domain/entity"
 	"project/internal/domain/errs"
-
-	"database/sql"
-	"errors"
 )
 
 func (r *PostgresRepository) ListDishes(ctx context.Context, categoryID int64, search string) ([]entity.Dish, error) {
@@ -42,111 +41,126 @@ func (r *PostgresRepository) GetDish(ctx context.Context, id int64) (entity.Dish
 	return row.toEntity(), nil
 }
 func (r *PostgresRepository) CreateDish(ctx context.Context, adminID int64, d entity.Dish) (int64, error) {
+	tx, err := beginAuditTx(ctx, r.db, adminID)
+	if err != nil {
+		return 0, fmt.Errorf("postgres.CreateDish.begin: %w", err)
+	}
+	defer tx.Rollback()
+
 	const query = `
   INSERT INTO dishes (category_id, name, description, portion_weight, price, signature_since)
   VALUES ($1, $2, COALESCE($3, ''), $4, $5, $6) RETURNING id`
-	id, err := r.writeDish(ctx, adminID, d, func(tx *sqlx.Tx) (int64, error) {
-		var id int64
-		err := tx.GetContext(ctx, &id, query, d.CategoryID, d.Name, d.Description, d.PortionWeight, d.Price, d.SignatureSince)
-		return id, err
-	})
-	if err != nil {
-		return 0, fmt.Errorf("postgres.CreateDish.write: %w", writeError(err, errs.ErrInvalid))
+	var id int64
+	if err := tx.GetContext(ctx, &id, query, d.CategoryID, d.Name, d.Description, d.PortionWeight, d.Price, d.SignatureSince); err != nil {
+		return 0, fmt.Errorf("postgres.CreateDish.insert: %w", writeError(err, errs.ErrInvalid))
+	}
+	if _, err := saveDishDetails(ctx, tx, id, d); err != nil {
+		return 0, fmt.Errorf("postgres.CreateDish.details: %w", writeError(err, errs.ErrInvalid))
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("postgres.CreateDish.commit: %w", writeError(err, errs.ErrInvalid))
 	}
 	return id, nil
 }
 
 func (r *PostgresRepository) UpdateDish(ctx context.Context, adminID, id int64, d entity.Dish) (int64, error) {
-	const query = `
-		UPDATE dishes
-		SET category_id = COALESCE($2, category_id),
-		    name = COALESCE($3, name),
-		    description = COALESCE($4, description),
-		    portion_weight = COALESCE($5, portion_weight),
-		    price = COALESCE($6, price),
-		    signature_since = CASE
-		        WHEN $7::boolean IS NULL THEN signature_since
-		        WHEN $7 THEN COALESCE(signature_since, $8)
-		        ELSE NULL
-		    END,
-		    version = version + 1
-		WHERE id = $1 AND version = $9
-		RETURNING id`
-
-	result, err := r.writeDish(ctx, adminID, d, func(tx *sqlx.Tx) (int64, error) {
-		var savedID int64
-		err := tx.GetContext(ctx, &savedID, query,
-			id, d.CategoryID, d.Name, d.Description, d.PortionWeight,
-			d.Price, d.IsSignature, d.SignatureSince, d.Version,
-		)
-		if err == nil {
-			return savedID, nil
-		}
-		if !errors.Is(err, sql.ErrNoRows) {
-			return 0, err
-		}
-
-		var exists bool
-		const checkExists = `SELECT EXISTS (SELECT 1 FROM dishes WHERE id = $1)`
-		if err := tx.GetContext(ctx, &exists, checkExists, id); err != nil {
-			return 0, fmt.Errorf("postgres.UpdateDish.exists: %w", err)
-		}
-		if exists {
-			return 0, errs.ErrConflict
-		}
-		return 0, errs.ErrNotFound
-	})
-	if err != nil {
-		return 0, fmt.Errorf("postgres.UpdateDish.write: %w", writeError(err, errs.ErrInvalid))
-	}
-	return result, nil
-}
-
-func (r *PostgresRepository) writeDish(ctx context.Context, adminID int64, d entity.Dish, write func(*sqlx.Tx) (int64, error)) (int64, error) {
 	tx, err := beginAuditTx(ctx, r.db, adminID)
 	if err != nil {
-		return 0, fmt.Errorf("postgres.writeDish.begin: %w", err)
+		return 0, fmt.Errorf("postgres.UpdateDish.begin: %w", err)
 	}
 	defer tx.Rollback()
 
-	id, err := write(tx)
-	if err != nil {
-		return 0, fmt.Errorf("postgres.writeDish.save: %w", err)
+	var version int64
+	if err := tx.GetContext(ctx, &version, `SELECT version FROM dishes WHERE id = $1 FOR UPDATE`, id); err != nil {
+		return 0, fmt.Errorf("postgres.UpdateDish.lock: %w", writeError(notFound(err), errs.ErrInvalid))
+	}
+	if version != d.Version {
+		return 0, fmt.Errorf("postgres.UpdateDish.version: %w", errs.ErrConflict)
 	}
 
+	detailsChanged, err := saveDishDetails(ctx, tx, id, d)
+	if err != nil {
+		return 0, fmt.Errorf("postgres.UpdateDish.details: %w", writeError(err, errs.ErrInvalid))
+	}
+	const query = `
+  UPDATE dishes
+  SET category_id = COALESCE($2, category_id),
+      name = COALESCE($3, name),
+      description = COALESCE($4, description),
+      portion_weight = COALESCE($5::numeric(10,2), portion_weight),
+      price = COALESCE($6::numeric(12,2), price),
+      signature_since = CASE WHEN $7::boolean IS NULL THEN signature_since
+                            WHEN $7 THEN COALESCE(signature_since, $8) ELSE NULL END,
+      version = version + 1
+  WHERE id = $1 AND (
+      $9::boolean
+      OR COALESCE($2, category_id) IS DISTINCT FROM category_id
+      OR COALESCE($3, name) IS DISTINCT FROM name
+      OR COALESCE($4, description) IS DISTINCT FROM description
+      OR COALESCE($5::numeric(10,2), portion_weight) IS DISTINCT FROM portion_weight
+      OR COALESCE($6::numeric(12,2), price) IS DISTINCT FROM price
+      OR ($7::boolean IS NOT NULL AND $7 IS DISTINCT FROM (signature_since IS NOT NULL))
+  )`
+	if _, err := tx.ExecContext(ctx, query, id, d.CategoryID, d.Name, d.Description, d.PortionWeight, d.Price, d.IsSignature, d.SignatureSince, detailsChanged); err != nil {
+		return 0, fmt.Errorf("postgres.UpdateDish.update: %w", writeError(err, errs.ErrInvalid))
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("postgres.UpdateDish.commit: %w", writeError(err, errs.ErrInvalid))
+	}
+	return id, nil
+}
+
+func saveDishDetails(ctx context.Context, tx *sqlx.Tx, id int64, d entity.Dish) (bool, error) {
+	changed := false
 	if d.Ingredients != nil {
-		if _, err = tx.ExecContext(ctx, `DELETE FROM dish_ingredients WHERE dish_id=$1`, id); err != nil {
-			return 0, fmt.Errorf("postgres.writeDish.clearIngredients: %w", err)
+		ids := make([]int64, 0, len(*d.Ingredients))
+		weights := make([]float64, 0, len(*d.Ingredients))
+		for _, ingredient := range *d.Ingredients {
+			ids = append(ids, ingredient.ID)
+			weights = append(weights, ingredient.Weight)
 		}
-		for _, i := range *d.Ingredients {
-			if _, err = tx.ExecContext(ctx, `INSERT INTO dish_ingredients(dish_id,ingredient_id,weight) VALUES($1,$2,$3)`, id, i.ID, i.Weight); err != nil {
-				return 0, fmt.Errorf("postgres.writeDish.insertIngredient: %w", err)
-			}
+
+		const query = `
+  WITH removed AS (
+      DELETE FROM dish_ingredients WHERE dish_id = $1 AND NOT (ingredient_id = ANY($2::bigint[]))
+      RETURNING 1
+  ), saved AS (
+      INSERT INTO dish_ingredients (dish_id, ingredient_id, weight)
+      SELECT $1, ingredient_id, weight FROM unnest($2::bigint[], $3::numeric[]) AS input(ingredient_id, weight)
+      ON CONFLICT (dish_id, ingredient_id) DO UPDATE SET weight = EXCLUDED.weight
+      WHERE dish_ingredients.weight IS DISTINCT FROM EXCLUDED.weight
+      RETURNING 1
+  )
+  SELECT EXISTS (SELECT 1 FROM removed) OR EXISTS (SELECT 1 FROM saved)`
+		if err := tx.GetContext(ctx, &changed, query, id, pq.Array(ids), pq.Array(weights)); err != nil {
+			return false, fmt.Errorf("postgres.saveDishDetails.ingredients: %w", err)
 		}
 	}
 	if n := d.Nutrition; n != nil {
-		if n.IsManual {
-			_, err = tx.ExecContext(ctx, `
-    INSERT INTO dish_nutrition (dish_id, is_manual, calories, protein, fat, carbohydrates)
-    VALUES ($1, true, $2, $3, $4, $5)
-    ON CONFLICT (dish_id) DO UPDATE SET is_manual = true,
-     calories = EXCLUDED.calories, protein = EXCLUDED.protein,
-     fat = EXCLUDED.fat, carbohydrates = EXCLUDED.carbohydrates`,
-				id, n.Calories, n.Protein, n.Fat, n.Carbohydrates)
-		} else {
-			_, err = tx.ExecContext(ctx, `
-    INSERT INTO dish_nutrition (dish_id, is_manual) VALUES ($1, false)
-    ON CONFLICT (dish_id) DO UPDATE SET is_manual = false`, id)
+		const query = `
+  WITH saved AS (
+      INSERT INTO dish_nutrition (dish_id, is_manual, calories, protein, fat, carbohydrates)
+      VALUES ($1, $2, $3, $4, $5, $6)
+      ON CONFLICT (dish_id) DO UPDATE SET
+          is_manual = EXCLUDED.is_manual,
+          calories = COALESCE(EXCLUDED.calories, dish_nutrition.calories),
+          protein = COALESCE(EXCLUDED.protein, dish_nutrition.protein),
+          fat = COALESCE(EXCLUDED.fat, dish_nutrition.fat),
+          carbohydrates = COALESCE(EXCLUDED.carbohydrates, dish_nutrition.carbohydrates)
+      WHERE dish_nutrition.is_manual IS DISTINCT FROM EXCLUDED.is_manual
+         OR (EXCLUDED.is_manual AND
+             (dish_nutrition.calories, dish_nutrition.protein, dish_nutrition.fat, dish_nutrition.carbohydrates)
+             IS DISTINCT FROM (EXCLUDED.calories, EXCLUDED.protein, EXCLUDED.fat, EXCLUDED.carbohydrates))
+      RETURNING 1
+  )
+  SELECT EXISTS (SELECT 1 FROM saved)`
+		var nutritionChanged bool
+		if err := tx.GetContext(ctx, &nutritionChanged, query, id, n.IsManual, n.Calories, n.Protein, n.Fat, n.Carbohydrates); err != nil {
+			return false, fmt.Errorf("postgres.saveDishDetails.nutrition: %w", err)
 		}
-		if err != nil {
-			return 0, fmt.Errorf("postgres.writeDish.nutrition: %w", err)
-		}
+		changed = changed || nutritionChanged
 	}
-
-	if err = tx.Commit(); err != nil {
-		return 0, fmt.Errorf("postgres.writeDish.commit: %w", err)
-	}
-	return id, nil
+	return changed, nil
 }
 
 func (r *PostgresRepository) UpdateDishAvailability(ctx context.Context, adminID, id int64, archived *bool, stoppedUntil *time.Time) error {
@@ -160,18 +174,21 @@ func (r *PostgresRepository) UpdateDishAvailability(ctx context.Context, adminID
     UPDATE dishes
     SET is_archived = COALESCE($2, is_archived),
         stopped_until = CASE
-            WHEN $2 IS NULL THEN $3
+            WHEN $2::boolean IS NULL THEN $3
             ELSE stopped_until
         END,
-        version = version + CASE
-            WHEN $2 IS NOT NULL AND is_archived IS DISTINCT FROM $2 THEN 1
-            WHEN $2 IS NULL AND stopped_until IS DISTINCT FROM $3 THEN 1
-            ELSE 0
-        END
-    WHERE id = $1
+        version = version + 1
+    WHERE id = $1 AND (
+        ($2::boolean IS NOT NULL AND is_archived IS DISTINCT FROM $2)
+        OR ($2::boolean IS NULL AND stopped_until IS DISTINCT FROM $3)
+    )
     RETURNING id`
-	if err := tx.GetContext(ctx, &id, query, id, archived, stoppedUntil); err != nil {
-		return fmt.Errorf("postgres.UpdateDishAvailability.update: %w", writeError(notFound(err), errs.ErrInvalid))
+	if err := tx.GetContext(ctx, &id, query, id, archived, stoppedUntil); errors.Is(err, sql.ErrNoRows) {
+		if err := tx.GetContext(ctx, &id, `SELECT id FROM dishes WHERE id = $1 FOR UPDATE`, id); err != nil {
+			return fmt.Errorf("postgres.UpdateDishAvailability.find: %w", writeError(notFound(err), errs.ErrInvalid))
+		}
+	} else if err != nil {
+		return fmt.Errorf("postgres.UpdateDishAvailability.update: %w", writeError(err, errs.ErrInvalid))
 	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("postgres.UpdateDishAvailability.commit: %w", writeError(err, errs.ErrInvalid))

@@ -8,7 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"project/internal/api/reportexport"
+	"project/internal/api/export"
 )
 
 func TestRespondReport(t *testing.T) {
@@ -49,14 +49,14 @@ func TestRespondReport(t *testing.T) {
 					format,
 					"views",
 					gin.H{"views": 5},
-					func() (reportexport.Table, error) {
+					func() (export.Table, error) {
 						built = true
 
 						if c.Query("bad") == "1" {
-							return reportexport.Table{}, nil
+							return export.Table{}, nil
 						}
 
-						return reportexport.Table{
+						return export.Table{
 							Headers: []string{"views"},
 							Rows:    [][]any{{5}},
 						}, nil

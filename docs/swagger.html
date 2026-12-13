@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API ресторана</title>
+  <link rel="stylesheet" href="./swagger-ui.css">
+  <style>
+    .swagger-ui .opblock-tag-section > .opblock-tag {
+      pointer-events: none;
+    }
+
+    .swagger-ui .opblock-tag > .expand-operation {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="./swagger-ui-bundle.js"></script>
+  <script>
+    SwaggerUIBundle({
+      url: "./doc.json",
+      dom_id: "#swagger-ui",
+      validatorUrl: null,
+      docExpansion: "list",
+      withCredentials: true
+    });
+  </script>
+</body>
+</html>

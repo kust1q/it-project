@@ -8,14 +8,6 @@ import (
 	"project/internal/domain/entity"
 )
 
-type Promotion struct {
-	Name             string
-	DiscountPercent  float64
-	StartsAt, EndsAt time.Time
-	Enabled, All     bool
-	DishCodes        []string
-}
-
 func Promotions(base time.Time) []Promotion {
 	day := func(n int) time.Time { return base.AddDate(0, 0, n) }
 	return []Promotion{

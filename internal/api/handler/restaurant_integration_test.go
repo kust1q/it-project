@@ -97,10 +97,10 @@ func TestRestaurantAdminIntegration(t *testing.T) {
 		return value
 	}
 	const admin = "/api/v1/admin/info"
-	const public = "/api/v1/info"
+	const public = "/api/v1/public/info"
 	const first = `{"name":"Restaurant","description":"Description","address":"Address","contacts":[{"type":"phone","value":"123"},{"type":"email","value":"mail@example.com"}],"working_time":[{"day_of_week":1,"open_time":"09:00","close_time":"22:00"}]}`
 	request(http.MethodGet, public, "", false, 404)
-	request(http.MethodGet, admin, "", false, 401)
+	request(http.MethodGet, admin, "", true, 404)
 	request(http.MethodPatch, admin, first, false, 401)
 	request(http.MethodPatch, admin, `{"name":"Restaurant","working_time":[]}`, true, 400)
 	request(http.MethodPatch, admin, first, true, 201)
@@ -114,14 +114,11 @@ func TestRestaurantAdminIntegration(t *testing.T) {
 	}
 	const second = `{"name":"Updated","description":"New description","address":"New address","contacts":[{"type":"website","value":"https://example.com"}],"working_time":[{"day_of_week":2,"open_time":"10:00:00","close_time":"24:00"}]}`
 	request(http.MethodPatch, admin, second, true, 200)
-	updated := get(admin, true)
+	updated := get(public, false)
 	if updated.ID != original.ID || updated.Name != "Updated" || updated.Description != "New description" || updated.Address != "New address" ||
 		len(updated.Contacts) != 1 || updated.Contacts[0].Type != "website" || len(updated.WorkingTime) != 1 || updated.WorkingTime[0].DayOfWeek != 2 ||
 		updated.WorkingTime[0].CloseTime != "24:00:00" || len(updated.Photos) != 1 || updated.Photos[0].ObjectKey != "test-photo" {
 		t.Fatalf("unexpected updated restaurant: %+v", updated)
-	}
-	if publicInfo := get(public, false); publicInfo.Name != updated.Name || publicInfo.Contacts[0].ID != updated.Contacts[0].ID {
-		t.Fatalf("public info is not updated: %+v", publicInfo)
 	}
 	request(http.MethodPatch, admin, `{"description":"Description only"}`, true, 200)
 	patched := get(public, false)
@@ -172,7 +169,7 @@ func TestRestaurantAdminIntegration(t *testing.T) {
 
 		ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
 		defer cancel()
-		req := httptest.NewRequest(http.MethodGet, "/api/v1/home", nil).WithContext(ctx)
+		req := httptest.NewRequest(http.MethodGet, "/api/v1/public/home", nil).WithContext(ctx)
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, req)
 		var home homeResponse
@@ -183,7 +180,7 @@ func TestRestaurantAdminIntegration(t *testing.T) {
 		if err := tx.Rollback(); err != nil {
 			t.Fatal(err)
 		}
-		request(http.MethodGet, "/api/v1/home", "", false, 200)
+		request(http.MethodGet, "/api/v1/public/home", "", false, 200)
 		var count int
 		if err := db.Get(&count, `SELECT count(*) FROM dish_of_day`); err != nil || count != 0 {
 			t.Fatalf("old selection was not cleared: count=%d err=%v", count, err)

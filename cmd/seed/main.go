@@ -19,14 +19,6 @@ const (
 	benchmarkViews = 100_000
 )
 
-type options struct {
-	mode      string
-	seed      int64
-	baseDate  time.Time
-	views     int
-	batchSize int
-}
-
 func main() {
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)

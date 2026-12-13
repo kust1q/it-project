@@ -53,7 +53,7 @@ func (r *PostgresRepository) CreateIngredient(ctx context.Context, in entity.Ing
   VALUES ($1, $2, $3, $4, $5)
   RETURNING id, name, calories, protein, fat, carbohydrates`
 	var items []entity.Ingredient
-	err := r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	err := r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		var row ingredientRow
 		if err := sqlx.GetContext(ctx, tx, &row, query, in.Name, in.Calories, in.Protein, in.Fat, in.Carbohydrates); err != nil {
 			return fmt.Errorf("postgres.CreateIngredient.insert: %w", err)
@@ -81,7 +81,7 @@ func (r *PostgresRepository) UpdateIngredient(ctx context.Context, id int64, in 
    fat = COALESCE($5, fat), carbohydrates = COALESCE($6, carbohydrates)
   WHERE id = $1 RETURNING id, name, calories, protein, fat, carbohydrates`
 	var items []entity.Ingredient
-	err := r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	err := r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		var row ingredientRow
 		if err := sqlx.GetContext(ctx, tx, &row, query, id, in.Name, in.Calories, in.Protein, in.Fat, in.Carbohydrates); err != nil {
 			return fmt.Errorf("postgres.UpdateIngredient.update: %w", notFound(err))
@@ -109,7 +109,7 @@ func (r *PostgresRepository) UpdateIngredient(ctx context.Context, id int64, in 
 }
 
 func (r *PostgresRepository) DeleteIngredient(ctx context.Context, id int64) error {
-	err := r.catalogWrite(ctx, func(tx *sqlx.Tx) error {
+	err := r.writeWithAudit(ctx, func(tx *sqlx.Tx) error {
 		return tx.QueryRowxContext(ctx, `DELETE FROM ingredients WHERE id = $1 RETURNING id`, id).Scan(&id)
 	})
 	if err != nil {

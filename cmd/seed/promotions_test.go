@@ -13,33 +13,6 @@ import (
 	"project/internal/services/dishrules"
 )
 
-func TestSeedPromotionValidation(t *testing.T) {
-	c, err := seed.LoadCatalog()
-	if err != nil {
-		t.Fatal(err)
-	}
-	offers := seed.Promotions(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
-	if err := seed.ValidatePromotions(offers, c.Dishes); err != nil {
-		t.Fatal(err)
-	}
-	for name, change := range map[string]func(*seed.Promotion){
-		"zero":           func(p *seed.Promotion) { p.DiscountPercent = 0 },
-		"full":           func(p *seed.Promotion) { p.DiscountPercent = 100 },
-		"precision":      func(p *seed.Promotion) { p.DiscountPercent = 1.234 },
-		"period":         func(p *seed.Promotion) { p.EndsAt = p.StartsAt },
-		"empty":          func(p *seed.Promotion) { p.DishCodes = nil },
-		"all_with_links": func(p *seed.Promotion) { p.All = true },
-		"unknown":        func(p *seed.Promotion) { p.DishCodes = []string{"unknown"} },
-		"duplicate":      func(p *seed.Promotion) { p.DishCodes = []string{"soup_01", "soup_01"} },
-	} {
-		p := offers[1]
-		change(&p)
-		if seed.ValidatePromotions([]seed.Promotion{p}, c.Dishes) == nil {
-			t.Errorf("accepted %s", name)
-		}
-	}
-}
-
 func checkSeedPromotions(t *testing.T, ctx context.Context, db *sqlx.DB, repo *postgres.PostgresRepository, c seed.Catalog, base time.Time) {
 	t.Helper()
 	byCode := map[string]string{}

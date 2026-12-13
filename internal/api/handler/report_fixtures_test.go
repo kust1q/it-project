@@ -13,7 +13,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -232,21 +231,4 @@ func readReportODS(t *testing.T, data []byte) [][]string {
 		}
 	}
 	return rows
-}
-
-func TestReportExportFixtureIntegration(t *testing.T) {
-	router := isolatedReportRouter(t)
-	want := [][]string{
-		{"ID ингредиента", "Название ингредиента", "Количество блюд", "Блюда (JSON)"},
-		{"3", "Соль", "0", "[]"},
-	}
-	for _, format := range []string{"csv", "xlsx", "ods"} {
-		t.Run(format, func(t *testing.T) {
-			w := requestReport(t, router, "ingredients?only_unused=true&format="+format, true, http.StatusOK)
-			got := readReportRows(t, format, w.Body.Bytes())
-			if !reflect.DeepEqual(got, want) {
-				t.Fatalf("got %q, want %q", got, want)
-			}
-		})
-	}
 }

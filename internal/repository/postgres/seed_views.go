@@ -11,12 +11,6 @@ import (
 	"project/internal/seed"
 )
 
-type SeedViewOptions struct {
-	Seed      int64
-	Count     int
-	BatchSize int
-}
-
 func insertSeedViews(ctx context.Context, tx *sqlx.Tx, baseDate time.Time, opts SeedViewOptions) error {
 	var eligible []int64
 	if err := tx.SelectContext(ctx, &eligible, `

@@ -2,8 +2,6 @@ package entity
 
 import "context"
 
-type adminIDKey struct{}
-
 func WithAdminID(ctx context.Context, id int64) context.Context {
 	return context.WithValue(ctx, adminIDKey{}, id)
 }

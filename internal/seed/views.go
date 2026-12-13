@@ -11,11 +11,6 @@ import (
 	"project/internal/services/dishrules"
 )
 
-type View struct {
-	DishID   int64
-	ViewedAt time.Time
-}
-
 func Views(dishIDs []int64, baseDate time.Time, randomSeed int64, count int) (iter.Seq[View], error) {
 	if count < 1 {
 		return nil, errors.New("seed.views: count must be positive")

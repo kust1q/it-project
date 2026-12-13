@@ -47,14 +47,10 @@ type dishRow struct {
 }
 
 type dishIngredientRow struct {
-	Calories      float64 `db:"calories"`
-	Protein       float64 `db:"protein"`
-	Fat           float64 `db:"fat"`
-	Carbohydrates float64 `db:"carbohydrates"`
-	DishID        int64   `db:"dish_id"`
-	ID            int64   `db:"id"`
-	Name          string  `db:"name"`
-	Weight        float64 `db:"weight"`
+	DishID int64   `db:"dish_id"`
+	ID     int64   `db:"id"`
+	Name   string  `db:"name"`
+	Weight float64 `db:"weight"`
 }
 
 type dishAllergenRow struct {
@@ -63,12 +59,16 @@ type dishAllergenRow struct {
 }
 
 type dishNutritionRow struct {
-	DishID        int64    `db:"dish_id"`
-	IsManual      bool     `db:"is_manual"`
-	Calories      *float64 `db:"calories"`
-	Protein       *float64 `db:"protein"`
-	Fat           *float64 `db:"fat"`
-	Carbohydrates *float64 `db:"carbohydrates"`
+	DishID              int64    `db:"dish_id"`
+	IsManual            bool     `db:"is_manual"`
+	Calories            *float64 `db:"calories"`
+	Protein             *float64 `db:"protein"`
+	Fat                 *float64 `db:"fat"`
+	Carbohydrates       *float64 `db:"carbohydrates"`
+	ManualCalories      *float64 `db:"manual_calories"`
+	ManualProtein       *float64 `db:"manual_protein"`
+	ManualFat           *float64 `db:"manual_fat"`
+	ManualCarbohydrates *float64 `db:"manual_carbohydrates"`
 }
 
 type photoRow struct {
@@ -151,4 +151,16 @@ type managedPromotionRow struct {
 type ingredientUsageDishRow struct {
 	ID   int64  `json:"id"`
 	Name string `json:"name"`
+}
+
+type seedCatalogIDs struct {
+	categories  map[string]int64
+	allergens   map[string]int64
+	ingredients map[string]int64
+}
+
+type SeedViewOptions struct {
+	Seed      int64
+	Count     int
+	BatchSize int
 }

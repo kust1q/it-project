@@ -1,6 +1,7 @@
 package seed
 
-// Catalog contains source data only. PostgreSQL assigns the database IDs.
+import "time"
+
 type Catalog struct {
 	Categories  []Category
 	Allergens   []Allergen
@@ -41,4 +42,17 @@ type Dish struct {
 type RecipeItem struct {
 	Ingredient string  `json:"ingredient"`
 	Weight     float64 `json:"weight"`
+}
+
+type Promotion struct {
+	Name             string
+	DiscountPercent  float64
+	StartsAt, EndsAt time.Time
+	Enabled, All     bool
+	DishCodes        []string
+}
+
+type View struct {
+	DishID   int64
+	ViewedAt time.Time
 }

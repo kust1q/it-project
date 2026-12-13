@@ -65,49 +65,6 @@ func TestPrice(t *testing.T) {
 	}
 }
 
-func TestNutrition(t *testing.T) {
-	ingredients := []entity.DishIngredient{
-		{Weight: 50, Calories: 101, Protein: 12, Fat: 4, Carbohydrates: 6},
-		{Weight: 25, Calories: 71, Protein: 8, Fat: 16, Carbohydrates: 20},
-	}
-	saved := entity.Nutrition{Calories: pointer(220.0), Protein: pointer(9.0), Fat: pointer(5.0), Carbohydrates: pointer(30.0)}
-	for _, tc := range []struct {
-		name     string
-		dish     entity.Dish
-		want     [4]float64
-		hasSaved bool
-	}{
-		{"automatic with retained manual values", entity.Dish{Ingredients: &ingredients, Nutrition: &saved}, [4]float64{68.25, 8, 6, 8}, true},
-		{"automatic without ingredients", entity.Dish{Ingredients: &[]entity.DishIngredient{}}, [4]float64{}, false},
-		{"round totals after summing", entity.Dish{Ingredients: &[]entity.DishIngredient{{Weight: .5, Calories: 1}, {Weight: .5, Calories: 1}}}, [4]float64{.01}, false},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			d := tc.dish
-			Nutrition(&d)
-			if d.Nutrition == nil || d.Nutrition.IsManual {
-				t.Fatalf("expected automatic nutrition, got %+v", d.Nutrition)
-			}
-			for i, value := range [...]*float64{d.Nutrition.Calories, d.Nutrition.Protein, d.Nutrition.Fat, d.Nutrition.Carbohydrates} {
-				if value == nil || *value != tc.want[i] {
-					t.Fatalf("nutrition field %d = %v, want %v", i, value, tc.want[i])
-				}
-			}
-			if (d.ManualNutrition != nil) != tc.hasSaved || tc.hasSaved && (!d.ManualNutrition.IsManual || *d.ManualNutrition.Calories != 220) {
-				t.Fatalf("unexpected retained manual values: %+v", d.ManualNutrition)
-			}
-		})
-	}
-	t.Run("manual takes precedence", func(t *testing.T) {
-		manual := saved
-		manual.IsManual = true
-		d := entity.Dish{Ingredients: &ingredients, Nutrition: &manual}
-		Nutrition(&d)
-		if d.Nutrition != &manual || d.ManualNutrition == nil || *d.ManualNutrition.Calories != 220 {
-			t.Fatalf("manual values changed: %+v", d)
-		}
-	})
-}
-
 func TestVisibleAtStopBoundary(t *testing.T) {
 	now := time.Date(2026, 12, 6, 21, 0, 0, 0, time.UTC)
 	if !Visible(entity.Dish{StoppedUntil: &now}, now) {

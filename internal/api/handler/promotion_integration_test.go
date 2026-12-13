@@ -147,7 +147,7 @@ func TestPromotionAdminIntegration(t *testing.T) {
 	checkPrice := func(id int64, price float64, promos ...int64) {
 		t.Helper()
 		var d dishResponse
-		decode(request("GET", fmt.Sprintf("/api/v1/dishes/%d", id), "", false, 200), &d)
+		decode(request("GET", fmt.Sprintf("/api/v1/public/dishes/%d", id), "", false, 200), &d)
 		ids := make([]int64, 0, len(d.Promotions))
 		for _, p := range d.Promotions {
 			ids = append(ids, p.ID)
@@ -233,7 +233,7 @@ func TestPromotionAdminIntegration(t *testing.T) {
 	var menuPage struct {
 		Items []dishResponse `json:"items"`
 	}
-	decode(request("GET", "/api/v1/dishes?sort=price&limit=10", "", false, 200), &menuPage)
+	decode(request("GET", "/api/v1/public/dishes?sort=price&limit=10", "", false, 200), &menuPage)
 	if len(menuPage.Items) != 3 || menuPage.Items[0].FinalPrice != 90 || menuPage.Items[2].FinalPrice != 135 {
 		t.Fatalf("menu order %+v", menuPage)
 	}

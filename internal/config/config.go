@@ -10,6 +10,14 @@ import (
 )
 
 func Load() (Config, error) {
+	return load(false)
+}
+
+func LoadForAdminCreation() (Config, error) {
+	return load(true)
+}
+
+func load(adminCreation bool) (Config, error) {
 	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
 		return Config{}, fmt.Errorf("config.Load.loadEnv: %w", err)
 	}
@@ -40,8 +48,13 @@ func Load() (Config, error) {
 		}
 	}
 
-	cfg.Postgres.User = os.Getenv("POSTGRES_USER")
-	cfg.Postgres.Password = os.Getenv("POSTGRES_PASSWORD")
+	passwordEnv := "POSTGRES_APP_PASSWORD"
+	cfg.Postgres.User = "restaurant_app"
+	if adminCreation {
+		cfg.Postgres.User = os.Getenv("POSTGRES_USER")
+		passwordEnv = "POSTGRES_PASSWORD"
+	}
+	cfg.Postgres.Password = os.Getenv(passwordEnv)
 	cfg.Postgres.DBName = os.Getenv("POSTGRES_DB")
 	cfg.Redis.Password = os.Getenv("REDIS_PASSWORD")
 	cfg.Minio.User = os.Getenv("MINIO_USER")
@@ -52,7 +65,7 @@ func Load() (Config, error) {
 		{"app.port", cfg.App.Port}, {"postgres.host", cfg.Postgres.Host}, {"postgres.port", cfg.Postgres.Port},
 		{"postgres.sslmode", cfg.Postgres.SSLMode}, {"redis.host", cfg.Redis.Host}, {"redis.port", cfg.Redis.Port},
 		{"minio.host", cfg.Minio.Host}, {"minio.port", cfg.Minio.Port}, {"minio.bucket", cfg.Minio.BucketName},
-		{"POSTGRES_USER", cfg.Postgres.User}, {"POSTGRES_PASSWORD", cfg.Postgres.Password}, {"POSTGRES_DB", cfg.Postgres.DBName},
+		{"POSTGRES_USER", cfg.Postgres.User}, {passwordEnv, cfg.Postgres.Password}, {"POSTGRES_DB", cfg.Postgres.DBName},
 		{"REDIS_PASSWORD", cfg.Redis.Password},
 		{"MINIO_USER", cfg.Minio.User}, {"MINIO_PASSWORD", cfg.Minio.Password},
 	} {

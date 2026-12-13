@@ -116,7 +116,7 @@ func toPhotoResponse(kind string, photo entity.Photo) photoResponse {
 }
 
 func photoURL(kind string, id int64) string {
-	return fmt.Sprintf("/api/v1/photos/%s/%d", kind, id)
+	return fmt.Sprintf("%s/photos/%s/%d", publicAPIPath, kind, id)
 }
 
 func toCategoryPageResponse(value entity.CategoryPage) categoryPageResponse {

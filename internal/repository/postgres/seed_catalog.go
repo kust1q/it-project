@@ -9,12 +9,6 @@ import (
 	"project/internal/seed"
 )
 
-type seedCatalogIDs struct {
-	categories  map[string]int64
-	allergens   map[string]int64
-	ingredients map[string]int64
-}
-
 func insertSeedCatalog(ctx context.Context, tx *sqlx.Tx, c seed.Catalog) (*seedCatalogIDs, error) {
 	ids := &seedCatalogIDs{
 		categories:  make(map[string]int64, len(c.Categories)),

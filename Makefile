@@ -20,7 +20,8 @@ down:
 	$(COMPOSE) down
 
 restart:
-	$(COMPOSE) restart
+	$(COMPOSE) down
+	$(COMPOSE) up -d
 
 logs:
 	$(COMPOSE) logs -f
@@ -29,12 +30,12 @@ ps:
 	$(COMPOSE) ps
 
 migrate:
-	$(COMPOSE) run --rm migrate
+	$(COMPOSE) run --rm postgres-migrate
+	$(COMPOSE) run --rm --no-deps postgres-access
 
 create-admin:
 	@if [ ! -t 0 ]; then echo 'Для ввода пароля нужен терминал' >&2; exit 1; fi
-	$(COMPOSE) run --rm migrate
-	$(COMPOSE) build app
+	$(COMPOSE) run --rm postgres-migrate
 	@set -e; \
 		printf 'Логин администратора: ' >&2; \
 		IFS= read -r admin_login; \
@@ -46,6 +47,6 @@ create-admin:
 		stty "$$terminal_state"; \
 		trap - EXIT HUP INT TERM; \
 		printf '\n' >&2; \
-		printf '%s\n' "$$admin_password" | $(COMPOSE) run --rm -T --no-deps --entrypoint ./create-admin app "$$admin_login"; \
+		printf '%s\n' "$$admin_password" | $(COMPOSE) run --build --rm -T --no-deps create-admin "$$admin_login"; \
 		unset admin_password
 

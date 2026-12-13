@@ -43,23 +43,21 @@ func (r *PostgresRepository) LoadDishRelations(ctx context.Context, dishes []ent
 
 	var ingredients []dishIngredientRow
 	if err := sqlx.SelectContext(ctx, db, &ingredients, `
-  SELECT di.dish_id, i.id, i.name, di.weight, i.calories, i.protein, i.fat, i.carbohydrates
+  SELECT di.dish_id, i.id, i.name, di.weight
   FROM dish_ingredients di JOIN ingredients i ON i.id = di.ingredient_id
   WHERE di.dish_id = ANY($1) ORDER BY di.dish_id, i.name, i.id`, dishIDs); err != nil {
 		return fmt.Errorf("postgres.LoadDishRelations.ingredients: %w", err)
 	}
 	for _, ingredient := range ingredients {
 		dish := byID[ingredient.DishID]
-		*dish.Ingredients = append(*dish.Ingredients, entity.DishIngredient{ID: ingredient.ID, Name: ingredient.Name, Weight: ingredient.Weight, Calories: ingredient.Calories, Protein: ingredient.Protein, Fat: ingredient.Fat, Carbohydrates: ingredient.Carbohydrates})
+		*dish.Ingredients = append(*dish.Ingredients, ingredient.toEntity())
 	}
 
 	var allergens []dishAllergenRow
 	if err := sqlx.SelectContext(ctx, db, &allergens, `
-  SELECT DISTINCT di.dish_id, a.id, a.name
-  FROM dish_ingredients di
-  JOIN ingredient_allergens ia ON ia.ingredient_id = di.ingredient_id
-  JOIN allergens a ON a.id = ia.allergen_id
-  WHERE di.dish_id = ANY($1) ORDER BY di.dish_id, a.name, a.id`, dishIDs); err != nil {
+  SELECT da.dish_id, a.id, a.name
+  FROM dish_allergens_view da JOIN allergens a ON a.id = da.allergen_id
+  WHERE da.dish_id = ANY($1) ORDER BY da.dish_id, a.name, a.id`, dishIDs); err != nil {
 		return fmt.Errorf("postgres.LoadDishRelations.allergens: %w", err)
 	}
 	for _, allergen := range allergens {
@@ -69,13 +67,17 @@ func (r *PostgresRepository) LoadDishRelations(ctx context.Context, dishes []ent
 
 	var nutrition []dishNutritionRow
 	if err := sqlx.SelectContext(ctx, db, &nutrition, `
-  SELECT dish_id, is_manual, calories, protein, fat, carbohydrates
-  FROM dish_nutrition WHERE dish_id = ANY($1)`, dishIDs); err != nil {
+  SELECT n.dish_id, COALESCE(n.is_manual, false) AS is_manual, n.calories, n.protein, n.fat, n.carbohydrates,
+         saved.calories AS manual_calories, saved.protein AS manual_protein,
+         saved.fat AS manual_fat, saved.carbohydrates AS manual_carbohydrates
+  FROM dish_nutrition_view n
+  LEFT JOIN dish_nutrition saved ON saved.dish_id = n.dish_id
+  WHERE n.dish_id = ANY($1)`, dishIDs); err != nil {
 		return fmt.Errorf("postgres.LoadDishRelations.nutrition: %w", err)
 	}
 	for _, row := range nutrition {
-		value := row.toEntity()
-		byID[row.DishID].Nutrition = &value
+		dish := byID[row.DishID]
+		dish.Nutrition, dish.ManualNutrition = row.toEntity()
 	}
 	return nil
 }

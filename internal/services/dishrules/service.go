@@ -38,37 +38,6 @@ func Price(d *entity.Dish, now time.Time) {
 	d.FinalPrice = float64(cents.Int64()) / 100
 }
 
-func Nutrition(d *entity.Dish) {
-	if d.Ingredients == nil {
-		return
-	}
-	if d.Nutrition != nil && d.Nutrition.Calories != nil {
-		saved := *d.Nutrition
-		saved.IsManual = true
-		d.ManualNutrition = &saved
-	}
-	if d.Nutrition != nil && d.Nutrition.IsManual {
-		return
-	}
-
-	var totals [4]big.Int
-	for _, item := range *d.Ingredients {
-		weight := big.NewInt(int64(math.Round(item.Weight * 100)))
-		for i, value := range [...]float64{item.Calories, item.Protein, item.Fat, item.Carbohydrates} {
-			product := new(big.Int).Mul(weight, big.NewInt(int64(math.Round(value*100))))
-			totals[i].Add(&totals[i], product)
-		}
-	}
-	var values [4]float64
-	for i := range totals {
-		totals[i].Add(&totals[i], big.NewInt(5000))
-		totals[i].Quo(&totals[i], big.NewInt(10_000))
-		cents, _ := totals[i].Float64()
-		values[i] = cents / 100
-	}
-	d.Nutrition = &entity.Nutrition{Calories: &values[0], Protein: &values[1], Fat: &values[2], Carbohydrates: &values[3]}
-}
-
 func Public(d *entity.Dish) {
 	d.IsArchived, d.StoppedUntil, d.CreatedAt, d.SignatureSince, d.ManualNutrition = nil, nil, nil, nil, nil
 }

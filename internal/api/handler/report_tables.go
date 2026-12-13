@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"project/internal/api/reportexport"
+	"project/internal/api/export"
 )
 
 func reportCell[T any](value *T) any {
@@ -16,8 +16,8 @@ func reportCell[T any](value *T) any {
 	return *value
 }
 
-func (report dishViewsReportResponse) exportTable() (reportexport.Table, error) {
-	table := reportexport.Table{
+func (report dishViewsReportResponse) exportTable() (export.Table, error) {
+	table := export.Table{
 		Headers: []string{
 			"Начало периода",
 			"Конец периода",
@@ -49,8 +49,8 @@ func (report dishViewsReportResponse) exportTable() (reportexport.Table, error) 
 
 func (report dishPopularityReportResponse) exportTable(
 	includeCategoryViews bool,
-) (reportexport.Table, error) {
-	table := reportexport.Table{
+) (export.Table, error) {
+	table := export.Table{
 		Headers: []string{
 			"ID блюда",
 			"Название блюда",
@@ -93,8 +93,8 @@ func (report dishPopularityReportResponse) exportTable(
 	return table, nil
 }
 
-func (report menuCompositionReportResponse) exportTable() (reportexport.Table, error) {
-	table := reportexport.Table{
+func (report menuCompositionReportResponse) exportTable() (export.Table, error) {
+	table := export.Table{
 		Headers: []string{
 			"ID блюда",
 			"Название блюда",
@@ -115,7 +115,7 @@ func (report menuCompositionReportResponse) exportTable() (reportexport.Table, e
 	for _, item := range report.Items {
 		allergens, err := json.Marshal(item.Allergens)
 		if err != nil {
-			return reportexport.Table{}, fmt.Errorf(
+			return export.Table{}, fmt.Errorf(
 				"menu composition allergens for dish %d: %w",
 				item.DishID,
 				err,
@@ -141,8 +141,8 @@ func (report menuCompositionReportResponse) exportTable() (reportexport.Table, e
 	return table, nil
 }
 
-func (report allergenPrevalenceReportResponse) exportTable() (reportexport.Table, error) {
-	table := reportexport.Table{
+func (report allergenPrevalenceReportResponse) exportTable() (export.Table, error) {
+	table := export.Table{
 		Headers: []string{
 			"ID аллергена",
 			"Название аллергена",
@@ -168,8 +168,8 @@ func (report allergenPrevalenceReportResponse) exportTable() (reportexport.Table
 	return table, nil
 }
 
-func (report ingredientUsageReportResponse) exportTable() (reportexport.Table, error) {
-	table := reportexport.Table{
+func (report ingredientUsageReportResponse) exportTable() (export.Table, error) {
+	table := export.Table{
 		Headers: []string{
 			"ID ингредиента",
 			"Название ингредиента",
@@ -182,7 +182,7 @@ func (report ingredientUsageReportResponse) exportTable() (reportexport.Table, e
 	for _, item := range report.Items {
 		dishes, err := json.Marshal(item.Dishes)
 		if err != nil {
-			return reportexport.Table{}, fmt.Errorf(
+			return export.Table{}, fmt.Errorf(
 				"ingredient usage dishes for ingredient %d: %w",
 				item.IngredientID,
 				err,
@@ -200,8 +200,20 @@ func (report ingredientUsageReportResponse) exportTable() (reportexport.Table, e
 	return table, nil
 }
 
-func (report changeHistoryReportResponse) exportTable() (reportexport.Table, error) {
-	table := reportexport.Table{
+func (report changeHistoryReportResponse) exportTable() (export.Table, error) {
+	table, err := auditExportTable(report.Items)
+	if err != nil {
+		return export.Table{}, err
+	}
+	table.Headers = append(table.Headers, "Страница", "Размер страницы")
+	for i, row := range table.Rows {
+		table.Rows[i] = append(row, report.Page, report.Limit)
+	}
+	return table, nil
+}
+
+func auditExportTable(items []changeHistoryItemResponse) (export.Table, error) {
+	table := export.Table{
 		Headers: []string{
 			"ID записи аудита",
 			"Дата изменения (UTC)",
@@ -212,16 +224,14 @@ func (report changeHistoryReportResponse) exportTable() (reportexport.Table, err
 			"Операция",
 			"Данные до изменения (JSON)",
 			"Данные после изменения (JSON)",
-			"Страница",
-			"Размер страницы",
 		},
-		Rows: make([][]any, 0, len(report.Items)),
+		Rows: make([][]any, 0, len(items)),
 	}
 
-	for _, item := range report.Items {
+	for _, item := range items {
 		oldData, err := json.Marshal(item.OldData)
 		if err != nil {
-			return reportexport.Table{}, fmt.Errorf(
+			return export.Table{}, fmt.Errorf(
 				"audit old data for record %d: %w",
 				item.AuditID,
 				err,
@@ -230,7 +240,7 @@ func (report changeHistoryReportResponse) exportTable() (reportexport.Table, err
 
 		newData, err := json.Marshal(item.NewData)
 		if err != nil {
-			return reportexport.Table{}, fmt.Errorf(
+			return export.Table{}, fmt.Errorf(
 				"audit new data for record %d: %w",
 				item.AuditID,
 				err,
@@ -247,8 +257,6 @@ func (report changeHistoryReportResponse) exportTable() (reportexport.Table, err
 			item.Operation,
 			string(oldData),
 			string(newData),
-			report.Page,
-			report.Limit,
 		})
 	}
 

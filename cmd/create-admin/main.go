@@ -36,7 +36,7 @@ func run() error {
 	if err != nil {
 		return fmt.Errorf("create-admin.run.hashPassword: %w", err)
 	}
-	cfg, err := config.Load()
+	cfg, err := config.LoadForAdminCreation()
 	if err != nil {
 		return fmt.Errorf("create-admin.run.loadConfig: %w", err)
 	}

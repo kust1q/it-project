@@ -38,10 +38,9 @@ type Dish struct {
 }
 
 type DishIngredient struct {
-	Calories, Protein, Fat, Carbohydrates float64
-	ID                                    int64
-	Name                                  string
-	Weight                                float64
+	ID     int64
+	Name   string
+	Weight float64
 }
 
 type Nutrition struct {
@@ -344,3 +343,5 @@ type ChangeHistoryItem struct {
 	OldData    []byte
 	NewData    []byte
 }
+
+type adminIDKey struct{}

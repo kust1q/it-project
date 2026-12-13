@@ -5,7 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"project/internal/api/reportexport"
+	"project/internal/api/export"
 	"project/internal/domain/entity"
 	"project/internal/services/analytics"
 )
@@ -54,21 +54,6 @@ func (h *Handler) dishViewsReport(c *gin.Context) {
 	)
 }
 
-func optionalReportInt64(c *gin.Context, name string) (*int64, bool) {
-	raw, exists := c.GetQuery(name)
-	if !exists {
-		return nil, true
-	}
-
-	value, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil {
-		invalid(c)
-		return nil, false
-	}
-
-	return &value, true
-}
-
 func (h *Handler) dishPopularityReport(c *gin.Context) {
 	format, ok := reportFormat(c)
 	if !ok {
@@ -109,25 +94,10 @@ func (h *Handler) dishPopularityReport(c *gin.Context) {
 		format,
 		"popularity",
 		response,
-		func() (reportexport.Table, error) {
+		func() (export.Table, error) {
 			return response.exportTable(minCategoryViews != nil)
 		},
 	)
-}
-
-func optionalReportFloat64(c *gin.Context, name string) (*float64, bool) {
-	raw, exists := c.GetQuery(name)
-	if !exists {
-		return nil, true
-	}
-
-	value, err := strconv.ParseFloat(raw, 64)
-	if err != nil {
-		invalid(c)
-		return nil, false
-	}
-
-	return &value, true
 }
 
 func (h *Handler) menuCompositionReport(c *gin.Context) {
@@ -331,4 +301,34 @@ func (h *Handler) changeHistoryReport(c *gin.Context) {
 		response,
 		response.exportTable,
 	)
+}
+
+func optionalReportInt64(c *gin.Context, name string) (*int64, bool) {
+	raw, exists := c.GetQuery(name)
+	if !exists {
+		return nil, true
+	}
+
+	value, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil {
+		invalid(c)
+		return nil, false
+	}
+
+	return &value, true
+}
+
+func optionalReportFloat64(c *gin.Context, name string) (*float64, bool) {
+	raw, exists := c.GetQuery(name)
+	if !exists {
+		return nil, true
+	}
+
+	value, err := strconv.ParseFloat(raw, 64)
+	if err != nil {
+		invalid(c)
+		return nil, false
+	}
+
+	return &value, true
 }

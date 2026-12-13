@@ -22,11 +22,12 @@ func (s *Service) ListDishes(ctx context.Context, f entity.DishFilter) (entity.P
 		return entity.Page{}, fmt.Errorf("catalog.ListDishes.list: %w", err)
 	}
 	dishes = slices.DeleteFunc(dishes, func(d entity.Dish) bool {
+		archived := d.IsArchived != nil && *d.IsArchived
 		switch f.Status {
 		case "stopped":
-			return !dishrules.Stopped(d, now)
+			return archived || !dishrules.Stopped(d, now)
 		case "archived":
-			return d.IsArchived == nil || !*d.IsArchived
+			return !archived
 		case "active":
 			return !dishrules.Visible(d, now)
 		default:
@@ -42,7 +43,6 @@ func (s *Service) ListDishes(ctx context.Context, f entity.DishFilter) (entity.P
 	}
 	for i := range dishes {
 		dishrules.Price(&dishes[i], now)
-		dishrules.Nutrition(&dishes[i])
 	}
 	return entity.Page{Items: dishes, Page: f.Page, Limit: f.Limit}, nil
 }
@@ -60,13 +60,12 @@ func (s *Service) GetDish(ctx context.Context, id int64) (entity.Dish, error) {
 		return entity.Dish{}, fmt.Errorf("catalog.GetDish.details: %w", err)
 	}
 	dishrules.Price(&dishes[0], time.Now())
-	dishrules.Nutrition(&dishes[0])
 	return dishes[0], nil
 }
 
 func (s *Service) SaveDish(ctx context.Context, adminID, id int64, d entity.Dish) (int64, error) {
 	if id != 0 && d.Version < 1 {
-    return 0, fmt.Errorf("catalog.SaveDish.version: %w", errs.ErrInvalid)
+		return 0, fmt.Errorf("catalog.SaveDish.version: %w", errs.ErrInvalid)
 	}
 	if id == 0 && (d.CategoryID == nil || d.Name == nil || d.PortionWeight == nil || d.Price == nil) {
 		return 0, fmt.Errorf("catalog.SaveDish.required: %w", errs.ErrInvalid)
@@ -143,6 +142,22 @@ func validateDishIngredients(ingredients *[]entity.DishIngredient) error {
 			return errs.ErrInvalid
 		}
 		seen[ingredient.ID] = struct{}{}
+	}
+	return nil
+}
+
+func validateDishNutrition(n *entity.Nutrition) error {
+	if n == nil {
+		return nil
+	}
+	for _, v := range []*float64{n.Calories, n.Protein, n.Fat, n.Carbohydrates} {
+		if n.IsManual {
+			if v == nil || !entity.IsValidMeasuredValue(*v) {
+				return errs.ErrInvalid
+			}
+		} else if v != nil {
+			return errs.ErrInvalid
+		}
 	}
 	return nil
 }

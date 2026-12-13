@@ -6,13 +6,13 @@ import (
 
 	"github.com/gin-gonic/gin"
 
-	"project/internal/api/reportexport"
+	"project/internal/api/export"
 )
 
-func reportFormat(c *gin.Context) (reportexport.Format, bool) {
+func reportFormat(c *gin.Context) (export.Format, bool) {
 	raw := c.DefaultQuery("format", "json")
 
-	format, ok := reportexport.ParseFormat(raw)
+	format, ok := export.ParseFormat(raw)
 	if !ok {
 		invalid(c)
 	}
@@ -22,12 +22,12 @@ func reportFormat(c *gin.Context) (reportexport.Format, bool) {
 
 func (h *Handler) respondReport(
 	c *gin.Context,
-	format reportexport.Format,
+	format export.Format,
 	name string,
 	response any,
-	buildTable func() (reportexport.Table, error),
+	buildTable func() (export.Table, error),
 ) {
-	if format == reportexport.FormatJSON {
+	if format == export.FormatJSON {
 		h.respond(c, response, nil)
 		return
 	}
@@ -38,12 +38,16 @@ func (h *Handler) respondReport(
 		return
 	}
 
-	file, err := reportexport.Export(format, table)
+	file, err := export.Export(format, table)
 	if err != nil {
 		h.respond(c, nil, err)
 		return
 	}
 
+	writeReportFile(c, name, file)
+}
+
+func writeReportFile(c *gin.Context, name string, file export.File) {
 	disposition := mime.FormatMediaType("attachment", map[string]string{
 		"filename": name + "." + file.Extension,
 	})

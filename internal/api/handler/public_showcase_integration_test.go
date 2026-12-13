@@ -197,7 +197,7 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 			t.Fatalf("%s: got %v want %v", label, ids(dishes), want)
 		}
 	}
-	dishPath := func(id int64) string { return fmt.Sprintf("/api/v1/dishes/%d", id) }
+	dishPath := func(id int64) string { return fmt.Sprintf("/api/v1/public/dishes/%d", id) }
 	adminPath := func(id int64) string { return fmt.Sprintf("/api/v1/admin/dishes/%d", id) }
 	viewCount := func() int64 { return number(`SELECT count(*) FROM dish_views`) }
 	checkPublic := func(d dishResponse) {
@@ -222,7 +222,7 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 		if len(d.Promotions) != 2 || d.Promotions[0].ID != all || d.Promotions[1].ID != selected {
 			t.Fatalf("active promotions: %+v", d.Promotions)
 		}
-		if len(d.Photos) != 2 || d.Photos[0].ID != mainPhoto || !d.Photos[0].IsPrimary || d.Photos[0].Position != 0 || d.Photos[0].URL != fmt.Sprintf("/api/v1/photos/dishes/%d", mainPhoto) || d.Photos[1].ID != secondaryPhoto || d.Photos[1].IsPrimary {
+		if len(d.Photos) != 2 || d.Photos[0].ID != mainPhoto || !d.Photos[0].IsPrimary || d.Photos[0].Position != 0 || d.Photos[0].URL != fmt.Sprintf("/api/v1/public/photos/dishes/%d", mainPhoto) || d.Photos[1].ID != secondaryPhoto || d.Photos[1].IsPrimary {
 			t.Fatalf("photos: %+v", d.Photos)
 		}
 	}
@@ -247,35 +247,35 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 	home := func() homeResponse {
 		t.Helper()
 		var h homeResponse
-		get("/api/v1/home", &h)
+		get("/api/v1/public/home", &h)
 		checkHome(h)
 		return h
 	}
 	t.Log("public menu, filters, pagination, photos and administrative reads")
 	var categories []categoryResponse
-	get("/api/v1/categories", &categories)
+	get("/api/v1/public/categories", &categories)
 	if len(categories) != 2 {
 		t.Fatalf("categories: %+v", categories)
 	}
 	var cat categoryResponse
-	get(fmt.Sprintf("/api/v1/categories/%d", category), &cat)
+	get(fmt.Sprintf("/api/v1/public/categories/%d", category), &cat)
 	if cat.ID != category {
 		t.Fatalf("category: %+v", cat)
 	}
 	var page dishPageResponse
-	get(fmt.Sprintf("/api/v1/dishes?category_id=%d&sort=price&limit=2", category), &page)
+	get(fmt.Sprintf("/api/v1/public/dishes?category_id=%d&sort=price&limit=2", category), &page)
 	assertIDs("first page", page.Items, first, signature)
 	if page.Page != 1 || page.Limit != 2 || page.Items[0].FinalPrice != 72 || len(page.Items[0].Photos) != 2 {
 		t.Fatalf("page: %+v", page)
 	}
-	get(fmt.Sprintf("/api/v1/dishes?category_id=%d&sort=price&limit=2&page=2", category), &page)
+	get(fmt.Sprintf("/api/v1/public/dishes?category_id=%d&sort=price&limit=2&page=2", category), &page)
 	assertIDs("second page", page.Items, newest, recent)
-	get("/api/v1/dishes?sort=name&limit=20", &page)
+	get("/api/v1/public/dishes?sort=name&limit=20", &page)
 	assertIDs("all visible", page.Items, first, signature, recent, expired, newest, old)
 	for _, d := range page.Items {
 		checkPublic(d)
 	}
-	get("/api/v1/dishes?search=ALPH", &page)
+	get("/api/v1/public/dishes?search=ALPH", &page)
 	assertIDs("search", page.Items, first)
 	for _, id := range []int64{stopped, archived} {
 		request("GET", dishPath(id), "", false, 404)
@@ -336,7 +336,7 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 		request("PUT", adminPath(first)+"/"+state, `{"enabled":true}`, true, 204)
 		request("GET", dishPath(first), "", false, 404)
 		request("GET", photoURL("dishes", mainPhoto), "", false, 404)
-		get("/api/v1/dishes?search=Alpha", &page)
+		get("/api/v1/public/dishes?search=Alpha", &page)
 		assertIDs("hidden list", page.Items)
 		h = home()
 		if h.DishOfDay != nil || number(`SELECT count(*) FROM dish_of_day`) != 0 {
@@ -345,7 +345,7 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 		assertIDs("hidden signature", h.SignatureDishes, signature)
 		request("GET", adminPath(first), "", true, 200)
 		request("PUT", adminPath(first)+"/"+state, `{"enabled":false}`, true, 204)
-		get("/api/v1/dishes?search=Alpha", &page)
+		get("/api/v1/public/dishes?search=Alpha", &page)
 		assertIDs("restored list", page.Items, first)
 	}
 	if viewCount() != 3 {
@@ -394,7 +394,7 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 	gate := make(chan struct{})
 	var wg sync.WaitGroup
 	for i := 0; i < parallel; i++ {
-		for _, path := range []string{"/api/v1/home", dishPath(first)} {
+		for _, path := range []string{"/api/v1/public/home", dishPath(first)} {
 			wg.Add(1)
 			go func(path string) { defer wg.Done(); <-gate; results <- result{path, serve("GET", path, "", false)} }(path)
 		}
@@ -406,7 +406,7 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 		if r.w.Code != 200 {
 			t.Fatalf("concurrent %s: %d %s", r.path, r.w.Code, r.w.Body.String())
 		}
-		if r.path == "/api/v1/home" {
+		if r.path == "/api/v1/public/home" {
 			var h homeResponse
 			if err := json.Unmarshal(r.w.Body.Bytes(), &h); err != nil || h.DishOfDay != nil && h.DishOfDay.ID != first {
 				t.Fatalf("concurrent home: %s, err=%v", r.w.Body.String(), err)

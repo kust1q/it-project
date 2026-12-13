@@ -24,8 +24,17 @@ func (r photoRow) toEntity() entity.Photo {
 	return entity.Photo{ID: r.ID, ObjectKey: r.ObjectKey, Position: r.Position, IsPrimary: r.IsPrimary, Caption: r.Caption}
 }
 
-func (r dishNutritionRow) toEntity() entity.Nutrition {
-	return entity.Nutrition{IsManual: r.IsManual, Calories: r.Calories, Protein: r.Protein, Fat: r.Fat, Carbohydrates: r.Carbohydrates}
+func (r dishIngredientRow) toEntity() entity.DishIngredient {
+	return entity.DishIngredient{ID: r.ID, Name: r.Name, Weight: r.Weight}
+}
+
+func (r dishNutritionRow) toEntity() (*entity.Nutrition, *entity.Nutrition) {
+	nutrition := &entity.Nutrition{IsManual: r.IsManual, Calories: r.Calories, Protein: r.Protein, Fat: r.Fat, Carbohydrates: r.Carbohydrates}
+	if r.ManualCalories == nil {
+		return nutrition, nil
+	}
+	manual := &entity.Nutrition{IsManual: true, Calories: r.ManualCalories, Protein: r.ManualProtein, Fat: r.ManualFat, Carbohydrates: r.ManualCarbohydrates}
+	return nutrition, manual
 }
 
 func (r ingredientRow) toEntity() entity.Ingredient {

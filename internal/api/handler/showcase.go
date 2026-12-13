@@ -28,11 +28,3 @@ func (h *Handler) home(c *gin.Context) {
 	home, err := h.deps.Showcase.Home(c.Request.Context())
 	h.respond(c, toHomeResponse(home), err)
 }
-
-func (h *Handler) health(c *gin.Context) {
-	c.Status(http.StatusOK)
-}
-
-func (h *Handler) notFound(c *gin.Context) {
-	errorResponse(c, http.StatusNotFound, "not_found", "Endpoint not found")
-}

@@ -4,9 +4,13 @@ import (
 	"log/slog"
 
 	"github.com/gin-gonic/gin"
+	swaggerfiles "github.com/swaggo/files"
 
 	"project/internal/config"
 )
+
+const apiPath = "/api/v1"
+const publicAPIPath = apiPath + "/public"
 
 func New(deps Dependencies, cfg config.AdminConfig, logger *slog.Logger) *Handler {
 	return &Handler{deps: deps, config: cfg, logger: logger}
@@ -16,16 +20,23 @@ func (h *Handler) InitRouters() *gin.Engine {
 	router := gin.New()
 	router.Use(gin.Logger(), gin.Recovery())
 	router.GET("/health", h.health)
+	router.GET("/swagger", h.redirectSwagger)
+	router.GET("/swagger/index.html", h.swaggerUI)
+	router.GET("/swagger/doc.json", h.swaggerDocument)
+	router.StaticFileFS("/swagger/swagger-ui.css", "/swagger-ui.css", swaggerfiles.HTTP)
+	router.StaticFileFS("/swagger/swagger-ui-bundle.js", "/swagger-ui-bundle.js", swaggerfiles.HTTP)
 	router.NoRoute(h.notFound)
 
-	api := router.Group("/api/v1")
-	api.GET("/categories", h.listMenuCategories)
-	api.GET("/categories/:id", h.getMenuCategory)
-	api.GET("/dishes", h.listVisibleDishes)
-	api.GET("/dishes/:id", h.getVisibleDish)
-	api.GET("/info", h.info)
-	api.GET("/home", h.home)
-	api.GET("/photos/:kind/:id", h.publicPhoto)
+	public := router.Group(publicAPIPath)
+	public.GET("/categories", h.listMenuCategories)
+	public.GET("/categories/:id", h.getMenuCategory)
+	public.GET("/dishes", h.listVisibleDishes)
+	public.GET("/dishes/:id", h.getVisibleDish)
+	public.GET("/info", h.info)
+	public.GET("/home", h.home)
+	public.GET("/photos/:kind/:id", h.publicPhoto)
+
+	api := router.Group(apiPath)
 	api.POST("/admin/login", h.login)
 
 	admin := api.Group("/admin", h.requireAdmin)
@@ -37,6 +48,7 @@ func (h *Handler) InitRouters() *gin.Engine {
 	admin.GET("/reports/allergens", h.allergenPrevalenceReport)
 	admin.GET("/reports/ingredients", h.ingredientUsageReport)
 	admin.GET("/reports/audit", h.changeHistoryReport)
+	admin.GET("/reports/export", h.exportReportsXLSX)
 
 	admin.GET("/categories", h.listCategories)
 	admin.GET("/categories/:id", h.getCategory)
@@ -71,7 +83,6 @@ func (h *Handler) InitRouters() *gin.Engine {
 	admin.DELETE("/promotions/:id", h.deletePromotion)
 
 	admin.POST("/dishes/:id/photos", h.uploadDishPhoto)
-	admin.GET("/info", h.info)
 	admin.PATCH("/info", h.saveRestaurant)
 	admin.POST("/info/:id/photos", h.uploadRestaurantPhoto)
 	admin.GET("/photos/:kind/:id", h.getPhoto)

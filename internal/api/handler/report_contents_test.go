@@ -144,6 +144,9 @@ func TestReportContentsIntegration(t *testing.T) {
 							t.Fatalf("column %d: got %q, want %q", j+1, rows[0][j], col.title)
 						}
 					}
+					if tc.name == "unused" && !reflect.DeepEqual(rows[1], []string{"3", "Соль", "0", "[]"}) {
+						t.Fatalf("unexpected unused ingredient row: %q", rows[1])
+					}
 					for i, raw := range items {
 						item, ok := raw.(map[string]any)
 						if !ok {

@@ -78,7 +78,6 @@ func (s *Service) Dish(ctx context.Context, id int64) (entity.Dish, error) {
 	}
 	dish = dishes[0]
 	dishrules.Price(&dish, now)
-	dishrules.Nutrition(&dish)
 	dishrules.Public(&dish)
 	if err := s.repo.CreateDishView(ctx, id); err != nil {
 		s.logger.ErrorContext(ctx, "failed to record dish view", "dish_id", id, "error", err)
