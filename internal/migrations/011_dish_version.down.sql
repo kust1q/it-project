@@ -1,0 +1,6 @@
+BEGIN;
+
+ALTER TABLE dishes
+    DROP COLUMN version;
+
+COMMIT;

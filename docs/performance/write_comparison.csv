@@ -1,0 +1,5 @@
+﻿operation;without_ms;with_ms;change_percent;without_wal_bytes;with_wal_bytes;without_min_ms;without_max_ms;with_min_ms;with_max_ms
+insert_views;9.668;29.373;203.82;739829;1159989;9.534;10.636;27.76;32.609
+update_views;17.546;61.506;250.54;1143432;1543432;16.786;29.851;58.135;77.02
+insert_audit;31.597;114.83;263.42;3080649;4170249;20.75;46.238;101.127;120.805
+refresh_daily;193.724;193.976;0.13;;;188.006;196.758;193.078;195.898

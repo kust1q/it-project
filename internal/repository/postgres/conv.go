@@ -16,6 +16,7 @@ func (r dishRow) toEntity() entity.Dish {
 		IsSignature: &signature, IsArchived: r.IsArchived, StoppedUntil: r.StoppedUntil,
 		CreatedAt: r.CreatedAt, SignatureSince: r.SignatureSince,
 		Photos: []entity.Photo{}, Promotions: []entity.Promotion{},
+		Version: r.Version,
 	}
 }
 
@@ -49,4 +50,11 @@ func (r managedPromotionRow) toEntity() entity.Promotion {
 	ids := make([]int64, len(r.DishIDs))
 	copy(ids, r.DishIDs)
 	return entity.Promotion{ID: r.ID, Name: r.Name, DiscountPercent: r.DiscountPercent, StartsAt: r.StartsAt, EndsAt: r.EndsAt, IsEnabled: r.IsEnabled, AppliesToAll: r.AppliesToAll, DishIDs: ids}
+}
+
+func (r ingredientUsageDishRow) toEntity() entity.IngredientUsageDish {
+	return entity.IngredientUsageDish{
+		ID:   r.ID,
+		Name: r.Name,
+	}
 }

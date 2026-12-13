@@ -226,7 +226,9 @@ func TestPromotionAdminIntegration(t *testing.T) {
 		t.Fatalf("create rollback count=%d err=%v", failed, err)
 	}
 	checkPrice(d2, 67.5, p.ID, all.ID)
-	request("PATCH", fmt.Sprintf("%s/%d", adminDishes, d2), `{"price":200}`, true, 200)
+	dishPath := fmt.Sprintf("%s/%d", adminDishes, d2)
+	card := request("GET", dishPath, "", true, 200)
+	request("PATCH", dishPath, withDishVersion(t, card, `{"price":200}`), true, 200)
 	checkPrice(d2, 135, p.ID, all.ID)
 	var menuPage struct {
 		Items []dishResponse `json:"items"`

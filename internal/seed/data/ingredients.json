@@ -1,0 +1,1598 @@
+[
+  {
+    "code": "beef",
+    "name": "Говядина",
+    "calories": 210,
+    "protein": 26,
+    "fat": 12,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "rib",
+    "name": "Рибай",
+    "calories": 290,
+    "protein": 24,
+    "fat": 22,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "veal",
+    "name": "Телятина",
+    "calories": 170,
+    "protein": 26,
+    "fat": 7,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "pork",
+    "name": "Свиная вырезка",
+    "calories": 190,
+    "protein": 27,
+    "fat": 9,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "lamb",
+    "name": "Каре ягнёнка",
+    "calories": 270,
+    "protein": 25,
+    "fat": 19,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "duck",
+    "name": "Утиная грудка",
+    "calories": 220,
+    "protein": 24,
+    "fat": 14,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "chicken",
+    "name": "Куриное филе",
+    "calories": 165,
+    "protein": 31,
+    "fat": 3.6,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "turkey",
+    "name": "Индейка",
+    "calories": 155,
+    "protein": 29,
+    "fat": 4,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "bacon",
+    "name": "Бекон",
+    "calories": 458,
+    "protein": 12,
+    "fat": 45,
+    "carbohydrates": 1,
+    "allergens": []
+  },
+  {
+    "code": "ham",
+    "name": "Ветчина",
+    "calories": 180,
+    "protein": 21,
+    "fat": 10,
+    "carbohydrates": 1,
+    "allergens": []
+  },
+  {
+    "code": "liver",
+    "name": "Куриная печень",
+    "calories": 167,
+    "protein": 24,
+    "fat": 6.5,
+    "carbohydrates": 1,
+    "allergens": []
+  },
+  {
+    "code": "prosciutto",
+    "name": "Прошутто",
+    "calories": 260,
+    "protein": 26,
+    "fat": 17,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "salmon",
+    "name": "Лосось",
+    "calories": 208,
+    "protein": 20,
+    "fat": 13,
+    "carbohydrates": 0,
+    "allergens": [
+      "fish"
+    ]
+  },
+  {
+    "code": "trout",
+    "name": "Форель",
+    "calories": 160,
+    "protein": 21,
+    "fat": 8,
+    "carbohydrates": 0,
+    "allergens": [
+      "fish"
+    ]
+  },
+  {
+    "code": "cod",
+    "name": "Треска",
+    "calories": 82,
+    "protein": 18,
+    "fat": 0.7,
+    "carbohydrates": 0,
+    "allergens": [
+      "fish"
+    ]
+  },
+  {
+    "code": "bass",
+    "name": "Сибас",
+    "calories": 110,
+    "protein": 20,
+    "fat": 3,
+    "carbohydrates": 0,
+    "allergens": [
+      "fish"
+    ]
+  },
+  {
+    "code": "tuna",
+    "name": "Тунец",
+    "calories": 132,
+    "protein": 28,
+    "fat": 2,
+    "carbohydrates": 0,
+    "allergens": [
+      "fish"
+    ]
+  },
+  {
+    "code": "shrimp",
+    "name": "Креветки",
+    "calories": 99,
+    "protein": 24,
+    "fat": 0.3,
+    "carbohydrates": 0,
+    "allergens": [
+      "shell"
+    ]
+  },
+  {
+    "code": "mussels",
+    "name": "Мидии",
+    "calories": 86,
+    "protein": 12,
+    "fat": 2,
+    "carbohydrates": 4,
+    "allergens": [
+      "moll"
+    ]
+  },
+  {
+    "code": "squid",
+    "name": "Кальмар",
+    "calories": 92,
+    "protein": 16,
+    "fat": 1.4,
+    "carbohydrates": 3,
+    "allergens": [
+      "moll"
+    ]
+  },
+  {
+    "code": "scallop",
+    "name": "Морской гребешок",
+    "calories": 88,
+    "protein": 17,
+    "fat": 1,
+    "carbohydrates": 3,
+    "allergens": [
+      "moll"
+    ]
+  },
+  {
+    "code": "anchovy",
+    "name": "Анчоусы",
+    "calories": 210,
+    "protein": 29,
+    "fat": 10,
+    "carbohydrates": 0,
+    "allergens": [
+      "fish"
+    ]
+  },
+  {
+    "code": "roe",
+    "name": "Икра лососёвая",
+    "calories": 250,
+    "protein": 32,
+    "fat": 14,
+    "carbohydrates": 1,
+    "allergens": [
+      "fish"
+    ]
+  },
+  {
+    "code": "milk",
+    "name": "Молоко 3,2%",
+    "calories": 60,
+    "protein": 3,
+    "fat": 3.2,
+    "carbohydrates": 4.7,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "cream",
+    "name": "Сливки 20%",
+    "calories": 206,
+    "protein": 2.5,
+    "fat": 20,
+    "carbohydrates": 4,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "butter",
+    "name": "Масло сливочное",
+    "calories": 748,
+    "protein": 0.5,
+    "fat": 82.5,
+    "carbohydrates": 0.8,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "yogurt",
+    "name": "Йогурт натуральный",
+    "calories": 65,
+    "protein": 4,
+    "fat": 3.2,
+    "carbohydrates": 5,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "sour",
+    "name": "Сметана 15%",
+    "calories": 162,
+    "protein": 2.6,
+    "fat": 15,
+    "carbohydrates": 3.6,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "curd",
+    "name": "Творог 5%",
+    "calories": 121,
+    "protein": 17,
+    "fat": 5,
+    "carbohydrates": 2,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "creamcheese",
+    "name": "Творожный сыр",
+    "calories": 245,
+    "protein": 6,
+    "fat": 23,
+    "carbohydrates": 4,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "parmesan",
+    "name": "Пармезан",
+    "calories": 431,
+    "protein": 38,
+    "fat": 29,
+    "carbohydrates": 4,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "brie",
+    "name": "Бри",
+    "calories": 334,
+    "protein": 21,
+    "fat": 28,
+    "carbohydrates": 0.5,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "feta",
+    "name": "Фета",
+    "calories": 265,
+    "protein": 14,
+    "fat": 21,
+    "carbohydrates": 4,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "mozza",
+    "name": "Моцарелла",
+    "calories": 250,
+    "protein": 18,
+    "fat": 19,
+    "carbohydrates": 2,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "blue",
+    "name": "Голубой сыр",
+    "calories": 353,
+    "protein": 21,
+    "fat": 29,
+    "carbohydrates": 2,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "goat",
+    "name": "Козий сыр",
+    "calories": 300,
+    "protein": 19,
+    "fat": 24,
+    "carbohydrates": 2,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "gruyere",
+    "name": "Грюйер",
+    "calories": 413,
+    "protein": 30,
+    "fat": 32,
+    "carbohydrates": 0.4,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "mascarpone",
+    "name": "Маскарпоне",
+    "calories": 420,
+    "protein": 4,
+    "fat": 42,
+    "carbohydrates": 6,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "ice",
+    "name": "Пломбир",
+    "calories": 220,
+    "protein": 4,
+    "fat": 12,
+    "carbohydrates": 24,
+    "allergens": [
+      "milk",
+      "egg"
+    ]
+  },
+  {
+    "code": "egg",
+    "name": "Яйцо куриное",
+    "calories": 143,
+    "protein": 12.6,
+    "fat": 9.5,
+    "carbohydrates": 0.7,
+    "allergens": [
+      "egg"
+    ]
+  },
+  {
+    "code": "yolk",
+    "name": "Яичный желток",
+    "calories": 322,
+    "protein": 16,
+    "fat": 27,
+    "carbohydrates": 4,
+    "allergens": [
+      "egg"
+    ]
+  },
+  {
+    "code": "white",
+    "name": "Яичный белок",
+    "calories": 52,
+    "protein": 11,
+    "fat": 0.2,
+    "carbohydrates": 0.7,
+    "allergens": [
+      "egg"
+    ]
+  },
+  {
+    "code": "potato",
+    "name": "Картофель",
+    "calories": 77,
+    "protein": 2,
+    "fat": 0.1,
+    "carbohydrates": 17,
+    "allergens": []
+  },
+  {
+    "code": "tomato",
+    "name": "Томаты",
+    "calories": 18,
+    "protein": 0.9,
+    "fat": 0.2,
+    "carbohydrates": 3.9,
+    "allergens": []
+  },
+  {
+    "code": "cherry",
+    "name": "Томаты черри",
+    "calories": 20,
+    "protein": 1,
+    "fat": 0.2,
+    "carbohydrates": 4,
+    "allergens": []
+  },
+  {
+    "code": "cucumber",
+    "name": "Огурец",
+    "calories": 15,
+    "protein": 0.7,
+    "fat": 0.1,
+    "carbohydrates": 3,
+    "allergens": []
+  },
+  {
+    "code": "pepper",
+    "name": "Перец сладкий",
+    "calories": 27,
+    "protein": 1,
+    "fat": 0.2,
+    "carbohydrates": 6,
+    "allergens": []
+  },
+  {
+    "code": "zucchini",
+    "name": "Цукини",
+    "calories": 17,
+    "protein": 1.2,
+    "fat": 0.3,
+    "carbohydrates": 3,
+    "allergens": []
+  },
+  {
+    "code": "aubergine",
+    "name": "Баклажан",
+    "calories": 25,
+    "protein": 1,
+    "fat": 0.2,
+    "carbohydrates": 6,
+    "allergens": []
+  },
+  {
+    "code": "carrot",
+    "name": "Морковь",
+    "calories": 41,
+    "protein": 0.9,
+    "fat": 0.2,
+    "carbohydrates": 10,
+    "allergens": []
+  },
+  {
+    "code": "onion",
+    "name": "Лук репчатый",
+    "calories": 40,
+    "protein": 1.1,
+    "fat": 0.1,
+    "carbohydrates": 9,
+    "allergens": []
+  },
+  {
+    "code": "shallot",
+    "name": "Лук шалот",
+    "calories": 72,
+    "protein": 2.5,
+    "fat": 0.1,
+    "carbohydrates": 17,
+    "allergens": []
+  },
+  {
+    "code": "leek",
+    "name": "Лук-порей",
+    "calories": 61,
+    "protein": 1.5,
+    "fat": 0.3,
+    "carbohydrates": 14,
+    "allergens": []
+  },
+  {
+    "code": "garlic",
+    "name": "Чеснок",
+    "calories": 149,
+    "protein": 6,
+    "fat": 0.5,
+    "carbohydrates": 33,
+    "allergens": []
+  },
+  {
+    "code": "celery",
+    "name": "Сельдерей",
+    "calories": 16,
+    "protein": 0.7,
+    "fat": 0.2,
+    "carbohydrates": 3,
+    "allergens": [
+      "celery"
+    ]
+  },
+  {
+    "code": "pumpkin",
+    "name": "Тыква",
+    "calories": 26,
+    "protein": 1,
+    "fat": 0.1,
+    "carbohydrates": 6.5,
+    "allergens": []
+  },
+  {
+    "code": "beet",
+    "name": "Свёкла",
+    "calories": 43,
+    "protein": 1.6,
+    "fat": 0.2,
+    "carbohydrates": 10,
+    "allergens": []
+  },
+  {
+    "code": "broccoli",
+    "name": "Брокколи",
+    "calories": 34,
+    "protein": 2.8,
+    "fat": 0.4,
+    "carbohydrates": 7,
+    "allergens": []
+  },
+  {
+    "code": "cauli",
+    "name": "Цветная капуста",
+    "calories": 25,
+    "protein": 2,
+    "fat": 0.3,
+    "carbohydrates": 5,
+    "allergens": []
+  },
+  {
+    "code": "asparagus",
+    "name": "Спаржа",
+    "calories": 20,
+    "protein": 2,
+    "fat": 0.1,
+    "carbohydrates": 4,
+    "allergens": []
+  },
+  {
+    "code": "peas",
+    "name": "Зелёный горошек",
+    "calories": 81,
+    "protein": 5,
+    "fat": 0.4,
+    "carbohydrates": 14,
+    "allergens": []
+  },
+  {
+    "code": "beans",
+    "name": "Стручковая фасоль",
+    "calories": 31,
+    "protein": 2,
+    "fat": 0.2,
+    "carbohydrates": 7,
+    "allergens": []
+  },
+  {
+    "code": "spinach",
+    "name": "Шпинат",
+    "calories": 23,
+    "protein": 3,
+    "fat": 0.4,
+    "carbohydrates": 4,
+    "allergens": []
+  },
+  {
+    "code": "romaine",
+    "name": "Романо",
+    "calories": 17,
+    "protein": 1.2,
+    "fat": 0.3,
+    "carbohydrates": 3,
+    "allergens": []
+  },
+  {
+    "code": "rocket",
+    "name": "Руккола",
+    "calories": 25,
+    "protein": 2.6,
+    "fat": 0.7,
+    "carbohydrates": 4,
+    "allergens": []
+  },
+  {
+    "code": "basil",
+    "name": "Базилик",
+    "calories": 23,
+    "protein": 3,
+    "fat": 0.6,
+    "carbohydrates": 3,
+    "allergens": []
+  },
+  {
+    "code": "parsley",
+    "name": "Петрушка",
+    "calories": 36,
+    "protein": 3,
+    "fat": 0.8,
+    "carbohydrates": 6,
+    "allergens": []
+  },
+  {
+    "code": "dill",
+    "name": "Укроп",
+    "calories": 43,
+    "protein": 3.5,
+    "fat": 1,
+    "carbohydrates": 7,
+    "allergens": []
+  },
+  {
+    "code": "mint",
+    "name": "Мята",
+    "calories": 44,
+    "protein": 3,
+    "fat": 0.7,
+    "carbohydrates": 8,
+    "allergens": []
+  },
+  {
+    "code": "thyme",
+    "name": "Тимьян",
+    "calories": 101,
+    "protein": 5.6,
+    "fat": 1.7,
+    "carbohydrates": 24,
+    "allergens": []
+  },
+  {
+    "code": "rosemary",
+    "name": "Розмарин",
+    "calories": 131,
+    "protein": 3,
+    "fat": 6,
+    "carbohydrates": 21,
+    "allergens": []
+  },
+  {
+    "code": "mushroom",
+    "name": "Шампиньоны",
+    "calories": 22,
+    "protein": 3,
+    "fat": 0.3,
+    "carbohydrates": 3,
+    "allergens": []
+  },
+  {
+    "code": "porcini",
+    "name": "Белые грибы",
+    "calories": 34,
+    "protein": 3.7,
+    "fat": 1.7,
+    "carbohydrates": 1,
+    "allergens": []
+  },
+  {
+    "code": "avo",
+    "name": "Авокадо",
+    "calories": 160,
+    "protein": 2,
+    "fat": 15,
+    "carbohydrates": 9,
+    "allergens": []
+  },
+  {
+    "code": "olives",
+    "name": "Оливки",
+    "calories": 145,
+    "protein": 1,
+    "fat": 15,
+    "carbohydrates": 4,
+    "allergens": []
+  },
+  {
+    "code": "capers",
+    "name": "Каперсы",
+    "calories": 23,
+    "protein": 2,
+    "fat": 1,
+    "carbohydrates": 5,
+    "allergens": []
+  },
+  {
+    "code": "pickle",
+    "name": "Огурец маринованный",
+    "calories": 12,
+    "protein": 0.5,
+    "fat": 0.2,
+    "carbohydrates": 2,
+    "allergens": []
+  },
+  {
+    "code": "lemon",
+    "name": "Лимон",
+    "calories": 29,
+    "protein": 1,
+    "fat": 0.3,
+    "carbohydrates": 9,
+    "allergens": []
+  },
+  {
+    "code": "lime",
+    "name": "Лайм",
+    "calories": 30,
+    "protein": 0.7,
+    "fat": 0.2,
+    "carbohydrates": 11,
+    "allergens": []
+  },
+  {
+    "code": "orange",
+    "name": "Апельсин",
+    "calories": 47,
+    "protein": 0.9,
+    "fat": 0.1,
+    "carbohydrates": 12,
+    "allergens": []
+  },
+  {
+    "code": "apple",
+    "name": "Яблоко",
+    "calories": 52,
+    "protein": 0.3,
+    "fat": 0.2,
+    "carbohydrates": 14,
+    "allergens": []
+  },
+  {
+    "code": "pear",
+    "name": "Груша",
+    "calories": 57,
+    "protein": 0.4,
+    "fat": 0.1,
+    "carbohydrates": 15,
+    "allergens": []
+  },
+  {
+    "code": "banana",
+    "name": "Банан",
+    "calories": 89,
+    "protein": 1,
+    "fat": 0.3,
+    "carbohydrates": 23,
+    "allergens": []
+  },
+  {
+    "code": "mango",
+    "name": "Манго",
+    "calories": 60,
+    "protein": 0.8,
+    "fat": 0.4,
+    "carbohydrates": 15,
+    "allergens": []
+  },
+  {
+    "code": "strawberry",
+    "name": "Клубника",
+    "calories": 32,
+    "protein": 0.7,
+    "fat": 0.3,
+    "carbohydrates": 8,
+    "allergens": []
+  },
+  {
+    "code": "rasp",
+    "name": "Малиновое пюре",
+    "calories": 52,
+    "protein": 1,
+    "fat": 0.6,
+    "carbohydrates": 12,
+    "allergens": []
+  },
+  {
+    "code": "blueberry",
+    "name": "Голубика",
+    "calories": 57,
+    "protein": 0.7,
+    "fat": 0.3,
+    "carbohydrates": 14,
+    "allergens": []
+  },
+  {
+    "code": "cran",
+    "name": "Клюква",
+    "calories": 46,
+    "protein": 0.4,
+    "fat": 0.1,
+    "carbohydrates": 12,
+    "allergens": []
+  },
+  {
+    "code": "grape",
+    "name": "Виноград",
+    "calories": 69,
+    "protein": 0.7,
+    "fat": 0.2,
+    "carbohydrates": 18,
+    "allergens": []
+  },
+  {
+    "code": "fig",
+    "name": "Инжир",
+    "calories": 74,
+    "protein": 0.8,
+    "fat": 0.3,
+    "carbohydrates": 19,
+    "allergens": []
+  },
+  {
+    "code": "baguette",
+    "name": "Багет",
+    "calories": 270,
+    "protein": 9,
+    "fat": 1,
+    "carbohydrates": 56,
+    "allergens": [
+      "gluten"
+    ]
+  },
+  {
+    "code": "bread",
+    "name": "Хлеб зерновой",
+    "calories": 250,
+    "protein": 9,
+    "fat": 4,
+    "carbohydrates": 44,
+    "allergens": [
+      "gluten",
+      "sesame"
+    ]
+  },
+  {
+    "code": "brioche",
+    "name": "Бриошь",
+    "calories": 345,
+    "protein": 9,
+    "fat": 13,
+    "carbohydrates": 48,
+    "allergens": [
+      "gluten",
+      "egg",
+      "milk"
+    ]
+  },
+  {
+    "code": "croissant",
+    "name": "Круассан",
+    "calories": 406,
+    "protein": 8,
+    "fat": 21,
+    "carbohydrates": 46,
+    "allergens": [
+      "gluten",
+      "milk",
+      "egg"
+    ]
+  },
+  {
+    "code": "puff",
+    "name": "Слоёное тесто",
+    "calories": 390,
+    "protein": 6,
+    "fat": 24,
+    "carbohydrates": 38,
+    "allergens": [
+      "gluten",
+      "milk"
+    ]
+  },
+  {
+    "code": "flour",
+    "name": "Мука пшеничная",
+    "calories": 334,
+    "protein": 10,
+    "fat": 1,
+    "carbohydrates": 70,
+    "allergens": [
+      "gluten"
+    ]
+  },
+  {
+    "code": "crumb",
+    "name": "Сухари панировочные",
+    "calories": 350,
+    "protein": 12,
+    "fat": 5,
+    "carbohydrates": 65,
+    "allergens": [
+      "gluten"
+    ]
+  },
+  {
+    "code": "spaghetti",
+    "name": "Спагетти отварные",
+    "calories": 158,
+    "protein": 6,
+    "fat": 1,
+    "carbohydrates": 31,
+    "allergens": [
+      "gluten"
+    ]
+  },
+  {
+    "code": "penne",
+    "name": "Пенне отварные",
+    "calories": 155,
+    "protein": 5,
+    "fat": 1,
+    "carbohydrates": 31,
+    "allergens": [
+      "gluten"
+    ]
+  },
+  {
+    "code": "tagliatelle",
+    "name": "Тальятелле отварные",
+    "calories": 165,
+    "protein": 6,
+    "fat": 3,
+    "carbohydrates": 29,
+    "allergens": [
+      "gluten",
+      "egg"
+    ]
+  },
+  {
+    "code": "ravioli",
+    "name": "Равиоли с рикоттой",
+    "calories": 205,
+    "protein": 9,
+    "fat": 7,
+    "carbohydrates": 26,
+    "allergens": [
+      "gluten",
+      "egg",
+      "milk"
+    ]
+  },
+  {
+    "code": "rice",
+    "name": "Рис отварной",
+    "calories": 130,
+    "protein": 2.7,
+    "fat": 0.3,
+    "carbohydrates": 28,
+    "allergens": []
+  },
+  {
+    "code": "quinoa",
+    "name": "Киноа отварная",
+    "calories": 120,
+    "protein": 4,
+    "fat": 2,
+    "carbohydrates": 21,
+    "allergens": []
+  },
+  {
+    "code": "oats",
+    "name": "Хлопья овсяные",
+    "calories": 366,
+    "protein": 12,
+    "fat": 7,
+    "carbohydrates": 62,
+    "allergens": [
+      "gluten"
+    ]
+  },
+  {
+    "code": "lentil",
+    "name": "Чечевица отварная",
+    "calories": 116,
+    "protein": 9,
+    "fat": 0.4,
+    "carbohydrates": 20,
+    "allergens": []
+  },
+  {
+    "code": "chickpea",
+    "name": "Нут отварной",
+    "calories": 164,
+    "protein": 9,
+    "fat": 2.6,
+    "carbohydrates": 27,
+    "allergens": []
+  },
+  {
+    "code": "walnut",
+    "name": "Грецкий орех",
+    "calories": 654,
+    "protein": 15,
+    "fat": 65,
+    "carbohydrates": 14,
+    "allergens": [
+      "nuts"
+    ]
+  },
+  {
+    "code": "almond",
+    "name": "Миндаль",
+    "calories": 579,
+    "protein": 21,
+    "fat": 50,
+    "carbohydrates": 22,
+    "allergens": [
+      "nuts"
+    ]
+  },
+  {
+    "code": "pistachio",
+    "name": "Фисташки",
+    "calories": 562,
+    "protein": 20,
+    "fat": 45,
+    "carbohydrates": 28,
+    "allergens": [
+      "nuts"
+    ]
+  },
+  {
+    "code": "hazel",
+    "name": "Фундук",
+    "calories": 628,
+    "protein": 15,
+    "fat": 61,
+    "carbohydrates": 17,
+    "allergens": [
+      "nuts"
+    ]
+  },
+  {
+    "code": "peanut",
+    "name": "Арахисовая паста",
+    "calories": 588,
+    "protein": 25,
+    "fat": 50,
+    "carbohydrates": 20,
+    "allergens": [
+      "peanut"
+    ]
+  },
+  {
+    "code": "sesame",
+    "name": "Кунжут",
+    "calories": 573,
+    "protein": 18,
+    "fat": 50,
+    "carbohydrates": 23,
+    "allergens": [
+      "sesame"
+    ]
+  },
+  {
+    "code": "oil",
+    "name": "Масло оливковое",
+    "calories": 884,
+    "protein": 0,
+    "fat": 100,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "mustard",
+    "name": "Горчица дижонская",
+    "calories": 145,
+    "protein": 7,
+    "fat": 9,
+    "carbohydrates": 8,
+    "allergens": [
+      "mustard"
+    ]
+  },
+  {
+    "code": "soy",
+    "name": "Соевый соус",
+    "calories": 53,
+    "protein": 8,
+    "fat": 0.6,
+    "carbohydrates": 5,
+    "allergens": [
+      "soy",
+      "gluten"
+    ]
+  },
+  {
+    "code": "balsamic",
+    "name": "Уксус бальзамический",
+    "calories": 88,
+    "protein": 0.5,
+    "fat": 0,
+    "carbohydrates": 17,
+    "allergens": [
+      "sulf"
+    ]
+  },
+  {
+    "code": "pesto",
+    "name": "Соус песто с миндалём",
+    "calories": 460,
+    "protein": 6,
+    "fat": 46,
+    "carbohydrates": 6,
+    "allergens": [
+      "milk",
+      "nuts"
+    ]
+  },
+  {
+    "code": "mayo",
+    "name": "Майонез",
+    "calories": 680,
+    "protein": 1,
+    "fat": 75,
+    "carbohydrates": 1,
+    "allergens": [
+      "egg",
+      "mustard"
+    ]
+  },
+  {
+    "code": "passata",
+    "name": "Протёртые томаты",
+    "calories": 32,
+    "protein": 1.5,
+    "fat": 0.2,
+    "carbohydrates": 6,
+    "allergens": []
+  },
+  {
+    "code": "stock",
+    "name": "Бульон куриный с сельдереем",
+    "calories": 20,
+    "protein": 2,
+    "fat": 1,
+    "carbohydrates": 1,
+    "allergens": [
+      "celery"
+    ]
+  },
+  {
+    "code": "vegstock",
+    "name": "Бульон овощной с сельдереем",
+    "calories": 12,
+    "protein": 0.5,
+    "fat": 0.3,
+    "carbohydrates": 2,
+    "allergens": [
+      "celery"
+    ]
+  },
+  {
+    "code": "fishstock",
+    "name": "Бульон рыбный с сельдереем",
+    "calories": 22,
+    "protein": 3,
+    "fat": 0.8,
+    "carbohydrates": 1,
+    "allergens": [
+      "fish",
+      "celery"
+    ]
+  },
+  {
+    "code": "water",
+    "name": "Вода",
+    "calories": 0,
+    "protein": 0,
+    "fat": 0,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "salt",
+    "name": "Соль",
+    "calories": 0,
+    "protein": 0,
+    "fat": 0,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "black",
+    "name": "Перец чёрный",
+    "calories": 251,
+    "protein": 10,
+    "fat": 3,
+    "carbohydrates": 64,
+    "allergens": []
+  },
+  {
+    "code": "chili",
+    "name": "Перец чили",
+    "calories": 40,
+    "protein": 2,
+    "fat": 0.4,
+    "carbohydrates": 9,
+    "allergens": []
+  },
+  {
+    "code": "ginger",
+    "name": "Имбирь",
+    "calories": 80,
+    "protein": 1.8,
+    "fat": 0.8,
+    "carbohydrates": 18,
+    "allergens": []
+  },
+  {
+    "code": "cinnamon",
+    "name": "Корица",
+    "calories": 247,
+    "protein": 4,
+    "fat": 1.2,
+    "carbohydrates": 81,
+    "allergens": []
+  },
+  {
+    "code": "vanilla",
+    "name": "Ваниль",
+    "calories": 288,
+    "protein": 0.1,
+    "fat": 0.1,
+    "carbohydrates": 13,
+    "allergens": []
+  },
+  {
+    "code": "sugar",
+    "name": "Сахар",
+    "calories": 400,
+    "protein": 0,
+    "fat": 0,
+    "carbohydrates": 100,
+    "allergens": []
+  },
+  {
+    "code": "honey",
+    "name": "Мёд",
+    "calories": 304,
+    "protein": 0.3,
+    "fat": 0,
+    "carbohydrates": 82,
+    "allergens": []
+  },
+  {
+    "code": "choc",
+    "name": "Шоколад тёмный с лецитином",
+    "calories": 550,
+    "protein": 7,
+    "fat": 36,
+    "carbohydrates": 50,
+    "allergens": [
+      "soy"
+    ]
+  },
+  {
+    "code": "cocoa",
+    "name": "Какао-порошок",
+    "calories": 289,
+    "protein": 24,
+    "fat": 15,
+    "carbohydrates": 10,
+    "allergens": []
+  },
+  {
+    "code": "caramel",
+    "name": "Карамель сливочная",
+    "calories": 355,
+    "protein": 3,
+    "fat": 12,
+    "carbohydrates": 59,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "gelatin",
+    "name": "Желатин",
+    "calories": 335,
+    "protein": 84,
+    "fat": 0,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "espresso",
+    "name": "Эспрессо",
+    "calories": 9,
+    "protein": 0.1,
+    "fat": 0.2,
+    "carbohydrates": 1.7,
+    "allergens": []
+  },
+  {
+    "code": "tea",
+    "name": "Чёрный чай заваренный",
+    "calories": 1,
+    "protein": 0,
+    "fat": 0,
+    "carbohydrates": 0.2,
+    "allergens": []
+  },
+  {
+    "code": "green",
+    "name": "Зелёный чай заваренный",
+    "calories": 1,
+    "protein": 0,
+    "fat": 0,
+    "carbohydrates": 0.2,
+    "allergens": []
+  },
+  {
+    "code": "matcha",
+    "name": "Матча",
+    "calories": 320,
+    "protein": 30,
+    "fat": 5,
+    "carbohydrates": 39,
+    "allergens": []
+  },
+  {
+    "code": "coconut",
+    "name": "Кокосовое молоко",
+    "calories": 185,
+    "protein": 2,
+    "fat": 19,
+    "carbohydrates": 3,
+    "allergens": []
+  },
+  {
+    "code": "oatmilk",
+    "name": "Овсяный напиток",
+    "calories": 45,
+    "protein": 1,
+    "fat": 1.5,
+    "carbohydrates": 7,
+    "allergens": [
+      "gluten"
+    ]
+  },
+  {
+    "code": "soda",
+    "name": "Вода газированная",
+    "calories": 0,
+    "protein": 0,
+    "fat": 0,
+    "carbohydrates": 0,
+    "allergens": []
+  },
+  {
+    "code": "oj",
+    "name": "Сок апельсиновый",
+    "calories": 45,
+    "protein": 0.7,
+    "fat": 0.2,
+    "carbohydrates": 10,
+    "allergens": []
+  },
+  {
+    "code": "aj",
+    "name": "Сок яблочный",
+    "calories": 46,
+    "protein": 0.1,
+    "fat": 0.1,
+    "carbohydrates": 11,
+    "allergens": []
+  },
+  {
+    "code": "pomegranate",
+    "name": "Гранат",
+    "calories": 83,
+    "protein": 1.7,
+    "fat": 1.2,
+    "carbohydrates": 19,
+    "allergens": []
+  },
+  {
+    "code": "cherryfruit",
+    "name": "Вишня",
+    "calories": 52,
+    "protein": 1,
+    "fat": 0.3,
+    "carbohydrates": 12,
+    "allergens": []
+  },
+  {
+    "code": "jam",
+    "name": "Джем клубничный",
+    "calories": 245,
+    "protein": 0.4,
+    "fat": 0,
+    "carbohydrates": 60,
+    "allergens": []
+  },
+  {
+    "code": "wine",
+    "name": "Соус из красного вина",
+    "calories": 105,
+    "protein": 1,
+    "fat": 4,
+    "carbohydrates": 16,
+    "allergens": [
+      "sulf"
+    ]
+  },
+  {
+    "code": "tofu",
+    "name": "Тофу",
+    "calories": 76,
+    "protein": 8,
+    "fat": 5,
+    "carbohydrates": 2,
+    "allergens": [
+      "soy"
+    ]
+  },
+  {
+    "code": "tahini",
+    "name": "Тахини",
+    "calories": 595,
+    "protein": 17,
+    "fat": 54,
+    "carbohydrates": 21,
+    "allergens": [
+      "sesame"
+    ]
+  },
+  {
+    "code": "cookie",
+    "name": "Печенье савоярди",
+    "calories": 380,
+    "protein": 8,
+    "fat": 4,
+    "carbohydrates": 78,
+    "allergens": [
+      "egg",
+      "gluten"
+    ]
+  },
+  {
+    "code": "ricotta",
+    "name": "Рикотта",
+    "calories": 174,
+    "protein": 11,
+    "fat": 13,
+    "carbohydrates": 3,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "granola",
+    "name": "Гранола с миндалём",
+    "calories": 445,
+    "protein": 11,
+    "fat": 16,
+    "carbohydrates": 64,
+    "allergens": [
+      "gluten",
+      "nuts"
+    ]
+  },
+  {
+    "code": "clove",
+    "name": "Гвоздика",
+    "calories": 274,
+    "protein": 6,
+    "fat": 13,
+    "carbohydrates": 66,
+    "allergens": []
+  },
+  {
+    "code": "nutmeg",
+    "name": "Мускатный орех",
+    "calories": 525,
+    "protein": 6,
+    "fat": 36,
+    "carbohydrates": 49,
+    "allergens": []
+  },
+  {
+    "code": "cheddar",
+    "name": "Чеддер",
+    "calories": 403,
+    "protein": 25,
+    "fat": 33,
+    "carbohydrates": 1,
+    "allergens": [
+      "milk"
+    ]
+  },
+  {
+    "code": "lemonjuice",
+    "name": "Сок лимонный",
+    "calories": 22,
+    "protein": 0.4,
+    "fat": 0.2,
+    "carbohydrates": 7,
+    "allergens": []
+  },
+  {
+    "code": "lupin",
+    "name": "Люпиновая мука",
+    "calories": 330,
+    "protein": 40,
+    "fat": 8,
+    "carbohydrates": 20,
+    "allergens": [
+      "lupin"
+    ]
+  },
+  {
+    "code": "cashew",
+    "name": "Кешью",
+    "calories": 553,
+    "protein": 18,
+    "fat": 44,
+    "carbohydrates": 30,
+    "allergens": [
+      "nuts"
+    ]
+  },
+  {
+    "code": "sesameoil",
+    "name": "Масло кунжутное",
+    "calories": 884,
+    "protein": 0,
+    "fat": 100,
+    "carbohydrates": 0,
+    "allergens": [
+      "sesame"
+    ]
+  }
+]

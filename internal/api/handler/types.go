@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"encoding/json"
 	"log/slog"
 	"time"
 
@@ -23,6 +24,7 @@ type Dependencies struct {
 	Ingredients IngredientService
 	Promotions  PromotionService
 	Media       MediaService
+	Analytics   AnalyticsService
 }
 
 type loginRequest struct {
@@ -32,6 +34,7 @@ type loginRequest struct {
 
 type dishRequest struct {
 	CategoryID    *int64                   `json:"category_id"`
+	Version       int64                    `json:"version"`
 	Name          *string                  `json:"name"`
 	Description   *string                  `json:"description"`
 	PortionWeight *float64                 `json:"portion_weight"`
@@ -48,6 +51,7 @@ type dishIngredientRequest struct {
 
 type managedDishResponse struct {
 	dishResponse
+	Version        int64      `json:"version"`
 	StoppedUntil   *time.Time `json:"stopped_until"`
 	SignatureSince *time.Time `json:"signature_since"`
 }
@@ -282,4 +286,104 @@ type promotionPageResponse struct {
 	Items []managedPromotionResponse `json:"items"`
 	Page  int                        `json:"page"`
 	Limit int                        `json:"limit"`
+}
+
+type reportMetaResponse struct {
+	RefreshedAt time.Time `json:"refreshed_at"`
+}
+
+type dishViewsPeriodResponse struct {
+	PeriodStart        string   `json:"period_start"`
+	PeriodEnd          string   `json:"period_end"`
+	Views              int64    `json:"views"`
+	UniqueDishes       int64    `json:"unique_dishes"`
+	ViewsChange        *int64   `json:"views_change"`
+	ViewsChangePercent *float64 `json:"views_change_percent"`
+}
+
+type dishViewsReportResponse struct {
+	Meta    reportMetaResponse        `json:"meta"`
+	Periods []dishViewsPeriodResponse `json:"periods"`
+}
+
+type dishPopularityItemResponse struct {
+	DishID           int64   `json:"dish_id"`
+	DishName         string  `json:"dish_name"`
+	CategoryID       *int64  `json:"category_id"`
+	CategoryName     *string `json:"category_name"`
+	DishStatus       string  `json:"dish_status"`
+	Views            int64   `json:"views"`
+	ViewSharePercent float64 `json:"view_share_percent"`
+	RankPosition     int64   `json:"rank_position"`
+	CategoryViews    *int64  `json:"category_views,omitempty"`
+}
+
+type dishPopularityReportResponse struct {
+	Items []dishPopularityItemResponse `json:"items"`
+}
+
+type menuCompositionItemResponse struct {
+	DishID        int64              `json:"dish_id"`
+	DishName      string             `json:"dish_name"`
+	CategoryID    int64              `json:"category_id"`
+	CategoryName  string             `json:"category_name"`
+	PortionWeight float64            `json:"portion_weight"`
+	Calories      float64            `json:"calories"`
+	Protein       float64            `json:"protein"`
+	Fat           float64            `json:"fat"`
+	Carbohydrates float64            `json:"carbohydrates"`
+	IsManual      bool               `json:"is_manual"`
+	DishStatus    string             `json:"dish_status"`
+	Allergens     []allergenResponse `json:"allergens"`
+}
+
+type menuCompositionReportResponse struct {
+	Items []menuCompositionItemResponse `json:"items"`
+}
+
+type allergenPrevalenceItemResponse struct {
+	AllergenID       int64   `json:"allergen_id"`
+	AllergenName     string  `json:"allergen_name"`
+	IngredientCount  int64   `json:"ingredient_count"`
+	DishCount        int64   `json:"dish_count"`
+	MenuDishCount    int64   `json:"menu_dish_count"`
+	DishSharePercent float64 `json:"dish_share_percent"`
+}
+
+type allergenPrevalenceReportResponse struct {
+	Items []allergenPrevalenceItemResponse `json:"items"`
+}
+
+type ingredientUsageDishResponse struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+}
+
+type ingredientUsageItemResponse struct {
+	IngredientID   int64                         `json:"ingredient_id"`
+	IngredientName string                        `json:"ingredient_name"`
+	DishCount      int64                         `json:"dish_count"`
+	Dishes         []ingredientUsageDishResponse `json:"dishes"`
+}
+
+type ingredientUsageReportResponse struct {
+	Items []ingredientUsageItemResponse `json:"items"`
+}
+
+type changeHistoryItemResponse struct {
+	AuditID    int64           `json:"audit_id"`
+	ChangedAt  time.Time       `json:"changed_at"`
+	AdminID    *int64          `json:"admin_id"`
+	AdminLogin *string         `json:"admin_login"`
+	EntityType string          `json:"entity_type"`
+	EntityID   int64           `json:"entity_id"`
+	Operation  string          `json:"operation"`
+	OldData    json.RawMessage `json:"old_data"`
+	NewData    json.RawMessage `json:"new_data"`
+}
+
+type changeHistoryReportResponse struct {
+	Items []changeHistoryItemResponse `json:"items"`
+	Page  int                         `json:"page"`
+	Limit int                         `json:"limit"`
 }

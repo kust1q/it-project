@@ -65,6 +65,9 @@ func (s *Service) GetDish(ctx context.Context, id int64) (entity.Dish, error) {
 }
 
 func (s *Service) SaveDish(ctx context.Context, adminID, id int64, d entity.Dish) (int64, error) {
+	if id != 0 && d.Version < 1 {
+    return 0, fmt.Errorf("catalog.SaveDish.version: %w", errs.ErrInvalid)
+	}
 	if id == 0 && (d.CategoryID == nil || d.Name == nil || d.PortionWeight == nil || d.Price == nil) {
 		return 0, fmt.Errorf("catalog.SaveDish.required: %w", errs.ErrInvalid)
 	}

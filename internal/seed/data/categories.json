@@ -1,0 +1,50 @@
+[
+  {
+    "code": "cold",
+    "name": "Холодные закуски"
+  },
+  {
+    "code": "hot",
+    "name": "Горячие закуски"
+  },
+  {
+    "code": "salad",
+    "name": "Салаты"
+  },
+  {
+    "code": "soup",
+    "name": "Супы"
+  },
+  {
+    "code": "pasta",
+    "name": "Паста"
+  },
+  {
+    "code": "meat",
+    "name": "Мясные блюда"
+  },
+  {
+    "code": "fish",
+    "name": "Рыбные блюда"
+  },
+  {
+    "code": "side",
+    "name": "Гарниры"
+  },
+  {
+    "code": "dessert",
+    "name": "Десерты"
+  },
+  {
+    "code": "breakfast",
+    "name": "Завтраки"
+  },
+  {
+    "code": "warm",
+    "name": "Горячие напитки"
+  },
+  {
+    "code": "drinks",
+    "name": "Холодные напитки"
+  }
+]

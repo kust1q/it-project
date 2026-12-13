@@ -148,6 +148,11 @@ func TestDishNutritionIntegration(t *testing.T) {
 	}
 	id = create("dishes", dishBody("dish", ""))
 	path := fmt.Sprintf("%s/dishes/%d", base, id)
+	patchDish := func(body string, want int) *httptest.ResponseRecorder {
+		t.Helper()
+		card := request("GET", path, "", 200, true)
+		return request("PATCH", path, withDishVersion(t, card, body), want, true)
+	}
 	public := fmt.Sprintf("/api/v1/dishes/%d", id)
 	read := func(path string, auth bool) dishResponse {
 		t.Helper()
@@ -193,13 +198,13 @@ func TestDishNutritionIntegration(t *testing.T) {
 	t.Log("default mode, creation trigger, empty composition, exact aggregate rounding")
 	checkBoth(false, [4]float64{})
 	stored(false, false)
-	request("PATCH", path, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":1},{"ingredient_id":%d,"weight":1}]}`, i, j), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":1},{"ingredient_id":%d,"weight":1}]}`, i, j), 200)
 	checkBoth(false, [4]float64{0.01, 0.20, 0.11, 0.40})
 	stored(false, false)
 	manual := `{"is_manual":true,"calories":250.25,"protein":0,"fat":5.5,"carbohydrates":20}`
 	manualValues := [4]float64{250.25, 0, 5.5, 20}
 	request("PATCH", path, `{"nutrition":`+manual+`}`, 401, false)
-	request("PATCH", path, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":2}],"nutrition":%s}`, i, manual), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":2}],"nutrition":%s}`, i, manual), 200)
 	checkBoth(true, manualValues)
 	combined := read(path, true)
 	if combined.Ingredients == nil || len(*combined.Ingredients) != 1 || (*combined.Ingredients)[0].ID != i || (*combined.Ingredients)[0].Weight != 2 {
@@ -207,29 +212,72 @@ func TestDishNutritionIntegration(t *testing.T) {
 	}
 	stored(true, true)
 	before := countAudit()
-	request("PATCH", path, `{"nutrition":`+manual+`}`, 200, true)
-	if countAudit() != before {
-		t.Fatal("no-op nutrition update added audit rows")
+	patchDish(`{"nutrition":`+manual+`}`, 200)
+
+	if got := countAudit(); got != before+1 {
+		t.Fatalf("repeated nutrition PATCH: expected one version audit row, got %d new rows", got-before)
+	}
+
+	var versionOnly bool
+	err = db.GetContext(ctx, &versionOnly, `
+		SELECT entity_type = 'dishes'
+		   AND entity_id = $2
+		   AND operation = 'UPDATE'
+		   AND (old_data - 'version') = (new_data - 'version')
+		   AND (new_data->>'version')::bigint = (old_data->>'version')::bigint + 1
+		FROM audit_log
+		WHERE admin_id = $1
+		ORDER BY id DESC
+		LIMIT 1`, actor, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !versionOnly {
+		t.Fatal("repeated nutrition PATCH changed more than the dish version")
 	}
 	request("PATCH", fmt.Sprintf("%s/ingredients/%d", base, i), `{"calories":200}`, 200, true)
-	request("PATCH", path, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i), 200)
 	checkBoth(true, manualValues)
-	request("PATCH", path, `{"price":125}`, 200, true)
+	patchDish(`{"price":125}`, 200)
 	checkBoth(true, manualValues)
 	t.Log("invalid input must not change dish, composition, settings or audit")
 	before = countAudit()
 	for _, body := range []string{`null`, `{}`, `{"is_manual":null}`, `{"is_manual":true}`, `{"is_manual":true,"calories":1,"protein":2,"fat":3}`, `{"is_manual":true,"calories":null,"protein":2,"fat":3,"carbohydrates":4}`, `{"is_manual":true,"calories":-1,"protein":2,"fat":3,"carbohydrates":4}`, `{"is_manual":true,"calories":0.001,"protein":2,"fat":3,"carbohydrates":4}`, `{"is_manual":true,"calories":100000000,"protein":2,"fat":3,"carbohydrates":4}`, `{"is_manual":false,"calories":0}`, `{"is_manual":false,"unknown":0}`} {
-		request("PATCH", path, `{"price":999,"nutrition":`+body+`}`, 400, true)
+		patchDish(`{"price":999,"nutrition":`+body+`}`, 400)
 	}
-	request("PATCH", path, fmt.Sprintf(`{"price":999,"ingredients":[{"ingredient_id":%d,"weight":1}],"nutrition":{"is_manual":false}}`, int64(9223372036854775807)), 400, true)
+	patchDish(fmt.Sprintf(`{"price":999,"ingredients":[{"ingredient_id":%d,"weight":1}],"nutrition":{"is_manual":false}}`, int64(9223372036854775807)), 400)
 
 	price := 999.0
 	negative := -1.0
 	zero := 0.0
 	items := []entity.DishIngredient{{ID: j, Weight: 1}}
-	_, err = repo.UpdateDish(ctx, actor, id, entity.Dish{Price: &price, Ingredients: &items, Nutrition: &entity.Nutrition{IsManual: true, Calories: &negative, Protein: &zero, Fat: &zero, Carbohydrates: &zero}})
+	current, err := repo.GetDish(ctx, id)
+	if err != nil {
+		t.Fatalf("read dish version before rollback test: %v", err)
+	}
+
+	_, err = repo.UpdateDish(ctx, actor, id, entity.Dish{
+		Version:     current.Version,
+		Price:       &price,
+		Ingredients: &items,
+		Nutrition: &entity.Nutrition{
+			IsManual:      true,
+			Calories:      &negative,
+			Protein:       &zero,
+			Fat:           &zero,
+			Carbohydrates: &zero,
+		},
+	})
 	if err == nil || !strings.Contains(err.Error(), "postgres.writeDish.nutrition:") {
 		t.Fatalf("expected database constraint error: %v", err)
+	}
+	after, err := repo.GetDish(ctx, id)
+	if err != nil {
+		t.Fatalf("read dish version after rollback: %v", err)
+	}
+	if after.Version != current.Version {
+		t.Fatalf("rollback changed dish version: before=%d after=%d",
+			current.Version, after.Version)
 	}
 	d := read(path, true)
 	if d.Price == nil || *d.Price != 125 || d.Ingredients == nil || len(*d.Ingredients) != 1 || (*d.Ingredients)[0].ID != i || (*d.Ingredients)[0].Weight != 50 || countAudit() != before {
@@ -247,15 +295,15 @@ func TestDishNutritionIntegration(t *testing.T) {
 		t.Fatal("invalid writes changed audit")
 	}
 	t.Log("switch to automatic and restore saved manual values")
-	request("PATCH", path, `{"nutrition":{"is_manual":false}}`, 200, true)
+	patchDish(`{"nutrition":{"is_manual":false}}`, 200)
 	checkBoth(false, [4]float64{100, 5.06, 2.63, 10.12})
 	stored(false, true)
 	check(read(path, true).ManualNutrition, true, manualValues)
-	request("PATCH", path, `{"ingredients":[]}`, 200, true)
+	patchDish(`{"ingredients":[]}`, 200)
 	checkBoth(false, [4]float64{})
-	request("PATCH", path, `{"nutrition":`+manual+`}`, 200, true)
+	patchDish(`{"nutrition":`+manual+`}`, 200)
 	checkBoth(true, manualValues)
-	request("PATCH", path, `{"nutrition":{"is_manual":false}}`, 200, true)
+	patchDish(`{"nutrition":{"is_manual":false}}`, 200)
 	checkBoth(false, [4]float64{})
 	manualID := create("dishes", dishBody("manual", `,"nutrition":`+manual))
 	check(read(fmt.Sprintf("%s/dishes/%d", base, manualID), true).Nutrition, true, manualValues)

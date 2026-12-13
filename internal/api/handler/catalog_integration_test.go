@@ -3,6 +3,7 @@ package handler
 import (
 	"bytes"
 	"context"
+	"errors"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -21,6 +22,7 @@ import (
 
 	"project/internal/config"
 	"project/internal/domain/errs"
+	"project/internal/domain/entity"
 	"project/internal/repository/postgres"
 	"project/internal/services/allergens"
 	"project/internal/services/auth"
@@ -56,6 +58,32 @@ type catalogTestPhotoStorage struct {
 func (s *catalogTestPhotoStorage) Delete(_ context.Context, key string) error {
 	s.deleted = append(s.deleted, key)
 	return nil
+}
+
+func withDishVersion(t *testing.T, card *httptest.ResponseRecorder, body string) string {
+	t.Helper()
+
+	var dish struct {
+		Version int64 `json:"version"`
+	}
+	if err := json.Unmarshal(card.Body.Bytes(), &dish); err != nil {
+		t.Fatalf("decode admin dish: %v", err)
+	}
+	if dish.Version < 1 {
+		t.Fatalf("admin dish returned invalid version: %d", dish.Version)
+	}
+
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(body), &fields); err != nil || fields == nil {
+		t.Fatalf("expected a JSON object for dish PATCH, got %q", body)
+	}
+	fields["version"] = json.RawMessage(fmt.Sprintf("%d", dish.Version))
+
+	data, err := json.Marshal(fields)
+	if err != nil {
+		t.Fatalf("encode dish PATCH: %v", err)
+	}
+	return string(data)
 }
 
 func TestCatalogAdminIntegration(t *testing.T) {
@@ -330,6 +358,11 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	body := fmt.Sprintf(`{"category_id":%d,"name":%q,"portion_weight":200,"price":300,"ingredients":[{"ingredient_id":%d,"weight":100},{"ingredient_id":%d,"weight":100}]}`, category.ID, prefix+"Dish", i.ID, j.ID)
 	decode(request("POST", base+"/dishes", body, 201, true), &dishResult)
 	dp := pathID("dishes", dishResult.ID)
+	patchDish := func(body string, want int) *httptest.ResponseRecorder {
+		t.Helper()
+		card := request("GET", dp, "", 200, true)
+		return request("PATCH", dp, withDishVersion(t, card, body), want, true)
+	}
 	checkDish := func(path string, auth bool, cal, protein, fat, carbs float64, nIngredients int, ids ...int64) {
 		t.Helper()
 		var d dishResponse
@@ -382,30 +415,272 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	if publicDish.Allergens == nil || len(*publicDish.Allergens) != 1 || (*publicDish.Allergens)[0].Name != prefix+"Renamed" {
 		t.Fatalf("stale allergen: %v", publicDish.Allergens)
 	}
-	request("PATCH", dp, `{"price":350}`, 200, true)
+	t.Log("dish PATCH validates the version and rejects stale edits")
+
+	var initial managedDishResponse
+	decode(request("GET", dp, "", 200, true), &initial)
+	if initial.Version != 1 {
+		t.Fatalf("new dish version: got %d, want 1", initial.Version)
+	}
+
+	for _, invalidBody := range []string{
+		`{"price":350}`,
+		`{"version":0,"price":350}`,
+		`{"version":-1,"price":350}`,
+	} {
+		checkCode(request("PATCH", dp, invalidBody, 400, true), "invalid_request")
+	}
+
+	checkCode(request("PATCH", pathID("dishes", absent),
+		`{"version":1,"price":350}`, 404, true), "not_found")
+
+	// Both edits use the version read before the first save
+	firstEdit := fmt.Sprintf(`{"version":%d,"price":350}`, initial.Version)
+	staleEdit := fmt.Sprintf(`{"version":%d,"price":999,"ingredients":[]}`, initial.Version)
+
+	request("PATCH", dp, firstEdit, 200, true)
+	checkCode(request("PATCH", dp, staleEdit, 409, true), "conflict")
+
+	var saved managedDishResponse
+	decode(request("GET", dp, "", 200, true), &saved)
+	if saved.Version != initial.Version+1 {
+		t.Fatalf("version after one successful edit: got %d, want %d",
+			saved.Version, initial.Version+1)
+	}
+	if saved.Price == nil || *saved.Price != 350 {
+		t.Fatalf("stale edit overwrote the price: %+v", saved)
+	}
 	checkDish(dp, true, 250, 25, 12, 45, 2, a.ID)
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200, true)
+	t.Run("lost update without a version check", func(t *testing.T) {
+		var demo struct {
+			ID int64 `json:"id"`
+		}
+		createBody := fmt.Sprintf(
+			`{"category_id":%d,"name":%q,"portion_weight":100,"price":300}`,
+			category.ID, prefix+"LostUpdate",
+		)
+		decode(request("POST", base+"/dishes", createBody, 201, true), &demo)
+		defer request("DELETE", pathID("dishes", demo.ID), "", 204, true)
+
+		// пока обе транзакции открыты, database/sql держит для них
+		// два разных подключения к postgres
+		first, err := db.BeginTxx(ctx, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer first.Rollback()
+
+		second, err := db.BeginTxx(ctx, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer second.Rollback()
+
+		for _, tx := range []*sqlx.Tx{first, second} {
+			if _, err := tx.ExecContext(ctx,
+				`SELECT set_config('app.current_admin_id', $1, true)`,
+				fmt.Sprint(actor),
+			); err != nil {
+				t.Fatal(err)
+			}
+		}
+
+		// оба чтения выполняются до первой записи
+		const readPrice = `SELECT price FROM dishes WHERE id = $1`
+		var firstRead, secondRead float64
+		if err := first.GetContext(ctx, &firstRead, readPrice, demo.ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := second.GetContext(ctx, &secondRead, readPrice, demo.ID); err != nil {
+			t.Fatal(err)
+		}
+		if firstRead != 300 || secondRead != 300 {
+			t.Fatalf("initial prices: first=%.2f, second=%.2f, want 300 for both",
+				firstRead, secondRead)
+		}
+
+		const unsafeSave = `UPDATE dishes SET price = $1 WHERE id = $2`
+
+		if _, err := first.ExecContext(ctx, unsafeSave, firstRead+10, demo.ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := first.Commit(); err != nil {
+			t.Fatal(err)
+		}
+
+		// второй администратор сохраняет результат, вычисленный из старых 300
+		if _, err := second.ExecContext(ctx, unsafeSave, secondRead+20, demo.ID); err != nil {
+			t.Fatal(err)
+		}
+		if err := second.Commit(); err != nil {
+			t.Fatal(err)
+		}
+
+		var finalPrice float64
+		if err := db.GetContext(ctx, &finalPrice, readPrice, demo.ID); err != nil {
+			t.Fatal(err)
+		}
+		if finalPrice != 320 {
+			t.Fatalf("expected to reproduce lost update: got %.2f, want 320", finalPrice)
+		}
+		t.Log("both read 300; first saved 310; second saved 320; first increment was lost")
+	})
+	t.Run("concurrent saves of the same dish version", func(t *testing.T) {
+		var demo struct {
+			ID int64 `json:"id"`
+		}
+		createBody := fmt.Sprintf(
+			`{"category_id":%d,"name":%q,"portion_weight":100,"price":300}`,
+			category.ID, prefix+"VersionConflict",
+		)
+		decode(request("POST", base+"/dishes", createBody, 201, true), &demo)
+		defer request("DELETE", pathID("dishes", demo.ID), "", 204, true)
+
+		var secondActor int64
+		err := db.GetContext(ctx, &secondActor, `
+			INSERT INTO admins(login, password_hash)
+			VALUES ($1, $2)
+			RETURNING id`, prefix+"second_admin", string(hash))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if _, err := db.ExecContext(ctx,
+				`DELETE FROM audit_log WHERE admin_id = $1`, secondActor); err != nil {
+				t.Errorf("clean up second admin audit: %v", err)
+				return
+			}
+			if _, err := db.ExecContext(ctx,
+				`DELETE FROM admins WHERE id = $1`, secondActor); err != nil {
+				t.Errorf("clean up second admin: %v", err)
+			}
+		}()
+
+		type edit struct {
+			adminID      int64
+			price        float64
+			ingredientID int64
+			weight       float64
+		}
+		edits := [2]edit{
+			{adminID: actor, price: 310, ingredientID: i.ID, weight: 40},
+			{adminID: secondActor, price: 320, ingredientID: j.ID, weight: 60},
+		}
+
+		var repos [2]*postgres.PostgresRepository
+		var versions [2]int64
+		var backendPIDs [2]int
+
+		for n := range edits {
+			conn, err := sqlx.ConnectContext(ctx, "postgres", dsn)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer conn.Close()
+			conn.SetMaxOpenConns(1)
+			conn.SetMaxIdleConns(1)
+
+			if err := conn.GetContext(ctx, &backendPIDs[n],
+				`SELECT pg_backend_pid()`); err != nil {
+				t.Fatal(err)
+			}
+			repos[n] = postgres.NewRepository(conn)
+			dish, err := repos[n].GetDish(ctx, demo.ID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			versions[n] = dish.Version
+		}
+
+		if backendPIDs[0] == backendPIDs[1] {
+			t.Fatalf("expected independent PostgreSQL connections, got PID %d", backendPIDs[0])
+		}
+		if versions[0] != 1 || versions[1] != 1 {
+			t.Fatalf("both admins must read version 1, got %v", versions)
+		}
+
+		type result struct {
+			editor int
+			err    error
+		}
+		start := make(chan struct{})
+		results := make(chan result, len(edits))
+
+		for n := range edits {
+			go func(n int) {
+				change := edits[n]
+				items := []entity.DishIngredient{
+					{ID: change.ingredientID, Weight: change.weight},
+				}
+				<-start
+				_, err := repos[n].UpdateDish(ctx, change.adminID, demo.ID, entity.Dish{
+					Version:     versions[n],
+					Price:       &change.price,
+					Ingredients: &items,
+				})
+				results <- result{editor: n, err: err}
+			}(n)
+		}
+		close(start)
+
+		// джидаемся обоих результатов до проверок и очистки подключений
+		var outcomes [2]error
+		for range edits {
+			r := <-results
+			outcomes[r.editor] = r.err
+		}
+
+		winner := -1
+		switch {
+		case outcomes[0] == nil && errors.Is(outcomes[1], errs.ErrConflict):
+			winner = 0
+		case outcomes[1] == nil && errors.Is(outcomes[0], errs.ErrConflict):
+			winner = 1
+		default:
+			t.Fatalf("expected one success and one conflict, got %v", outcomes)
+		}
+
+		var saved managedDishResponse
+		decode(request("GET", pathID("dishes", demo.ID), "", 200, true), &saved)
+		want := edits[winner]
+		if saved.Version != 2 || saved.Price == nil || *saved.Price != want.price {
+			t.Fatalf("winner %d: want version 2 and price %.2f, got %+v",
+				winner, want.price, saved)
+		}
+		if saved.Ingredients == nil || len(*saved.Ingredients) != 1 {
+			t.Fatalf("expected exactly one ingredient after conflict, got %+v", saved.Ingredients)
+		}
+		item := (*saved.Ingredients)[0]
+		if item.ID != want.ingredientID || item.Weight != want.weight {
+			t.Fatalf("winner %d: want ingredient %d at %.2f g, got %+v",
+				winner, want.ingredientID, want.weight, item)
+		}
+
+		t.Logf("PostgreSQL PIDs %v: admin %d saved version 2; admin %d received conflict",
+			backendPIDs, want.adminID, edits[1-winner].adminID)
+	})
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200)
 	checkDish(dp, true, 100, 7.5, 3.5, 12.5, 1)
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50},{"ingredient_id":%d,"weight":100}]}`, i.ID, j.ID), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50},{"ingredient_id":%d,"weight":100}]}`, i.ID, j.ID), 200)
 	checkDish(dp, true, 150, 17.5, 8.5, 32.5, 2, a.ID)
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":50}]}`, i.ID), 200)
 	count = auditCount()
-	checkCode(request("PATCH", dp, fmt.Sprintf(`{"price":999,"ingredients":[{"ingredient_id":%d,"weight":1}]}`, absent), 400, true), "invalid_request")
+	checkCode(patchDish(fmt.Sprintf(`{"price":999,"ingredients":[{"ingredient_id":%d,"weight":1}]}`, absent), 400), "invalid_request")
 	for _, body := range []string{`{"ingredients":null}`, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":0}]}`, i.ID), fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":0.001}]}`, i.ID), fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":1},{"ingredient_id":%d,"weight":2}]}`, i.ID, i.ID)} {
-		request("PATCH", dp, body, 400, true)
+		patchDish(body, 400)
 	}
 	var price float64
 	if err := db.GetContext(ctx, &price, `SELECT price FROM dishes WHERE id=$1`, dishResult.ID); err != nil || price != 350 || auditCount() != count {
 		t.Fatalf("dish rollback failed: price=%v err=%v", price, err)
 	}
 	checkDish(dp, true, 100, 7.5, 3.5, 12.5, 1)
-	request("PATCH", dp, `{"ingredients":[]}`, 200, true)
+	patchDish(`{"ingredients":[]}`, 200)
 	var d dishResponse
 	decode(request("GET", dp, "", 200, true), &d)
 	if d.Ingredients == nil || len(*d.Ingredients) != 0 {
 		t.Fatalf("composition not cleared: %+v", d)
 	}
-	request("PATCH", dp, fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":10}]}`, i.ID), 200, true)
+	patchDish(fmt.Sprintf(`{"ingredients":[{"ingredient_id":%d,"weight":10}]}`, i.ID), 200)
 	listContainsDish := func(status string, want bool) {
 		t.Helper()
 		path := fmt.Sprintf("%s/dishes?category_id=%d&search=%s&status=%s", base, category.ID, url.QueryEscape(prefix), status)
@@ -432,7 +707,7 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	listContainsDish("active", false)
 	checkCode(request("DELETE", ip, "", 409, true), "ingredient_in_use")
 	checkCode(request("DELETE", pathID("categories", category.ID), "", 409, true), "category_in_use")
-	request("PATCH", dp, `{"ingredients":[]}`, 200, true)
+	patchDish(`{"ingredients":[]}`, 200)
 	request("DELETE", ip, "", 204, true)
 	request("DELETE", pathID("ingredients", j.ID), "", 204, true)
 	checkCode(request("GET", ip, "", 404, true), "not_found")

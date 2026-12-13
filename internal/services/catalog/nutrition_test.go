@@ -62,14 +62,37 @@ func (r *nutritionTestRepository) UpdateDish(_ context.Context, _, id int64, d e
 func TestSaveDishNutritionValidation(t *testing.T) {
 	repo := &nutritionTestRepository{}
 	svc := &Service{repo: repo}
-	if _, err := svc.SaveDish(context.Background(), 1, 2, entity.Dish{Nutrition: &entity.Nutrition{IsManual: true}}); !errors.Is(err, errs.ErrInvalid) || repo.calls != 0 {
-		t.Fatalf("invalid request reached repository: %v, %d calls", err, repo.calls)
+	ctx := context.Background()
+
+	invalid := entity.Dish{
+		Version:   1,
+		Nutrition: &entity.Nutrition{IsManual: true},
 	}
+	if _, err := svc.SaveDish(ctx, 1, 2, invalid); !errors.Is(err, errs.ErrInvalid) || repo.calls != 0 {
+		t.Fatalf("invalid nutrition: err=%v, repository calls=%d", err, repo.calls)
+	}
+
 	n := &entity.Nutrition{IsManual: false}
-	if id, err := svc.SaveDish(context.Background(), 1, 2, entity.Dish{Nutrition: n}); err != nil || id != 2 || repo.calls != 1 || repo.last.Nutrition != n {
-		t.Fatalf("valid request did not reach repository: %d %v", id, err)
+	valid := entity.Dish{Version: 1, Nutrition: n}
+	id, err := svc.SaveDish(ctx, 1, 2, valid)
+	if err != nil || id != 2 || repo.calls != 1 || repo.last.Nutrition != n || repo.last.Version != 1 {
+		t.Fatalf("valid update: id=%d, err=%v, calls=%d, dish=%+v", id, err, repo.calls, repo.last)
 	}
-	if _, err := svc.SaveDish(context.Background(), 1, 2, entity.Dish{}); err != nil || repo.calls != 2 || repo.last.Nutrition != nil {
-		t.Fatalf("omitted nutrition changed: %v", err)
+
+	_, err = svc.SaveDish(ctx, 1, 2, entity.Dish{Version: 2})
+	if err != nil || repo.calls != 2 || repo.last.Nutrition != nil || repo.last.Version != 2 {
+		t.Fatalf("update without nutrition: err=%v, calls=%d, dish=%+v", err, repo.calls, repo.last)
+	}
+}
+
+func TestSaveDishRejectsInvalidVersion(t *testing.T) {
+	for _, version := range []int64{0, -1} {
+		repo := &nutritionTestRepository{}
+		svc := &Service{repo: repo}
+
+		_, err := svc.SaveDish(context.Background(), 1, 2, entity.Dish{Version: version})
+		if !errors.Is(err, errs.ErrInvalid) || repo.calls != 0 {
+			t.Fatalf("version=%d: err=%v, repository calls=%d", version, err, repo.calls)
+		}
 	}
 }

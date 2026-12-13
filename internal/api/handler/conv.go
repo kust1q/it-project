@@ -2,11 +2,18 @@ package handler
 
 import (
 	"fmt"
+	"time"
+
 	"project/internal/domain/entity"
 )
 
 func managedDish(d entity.Dish) managedDishResponse {
-	return managedDishResponse{dishResponse: toDishResponse(d), StoppedUntil: d.StoppedUntil, SignatureSince: d.SignatureSince}
+	return managedDishResponse{
+		dishResponse:   toDishResponse(d),
+		Version:        d.Version,
+		StoppedUntil:   d.StoppedUntil,
+		SignatureSince: d.SignatureSince,
+	}
 }
 
 func toManagedDishPageResponse(page entity.Page) managedDishPageResponse {
@@ -22,6 +29,7 @@ func (r dishRequest) dish() entity.Dish {
 		Price:         r.Price,
 		IsSignature:   r.IsSignature,
 		Nutrition:     r.Nutrition.nutrition(),
+		Version:       r.Version,
 	}
 	if r.Ingredients != nil {
 		ingredients := make([]entity.DishIngredient, 0, len(*r.Ingredients))
@@ -235,4 +243,147 @@ func toManagedPromotionResponse(p entity.Promotion) managedPromotionResponse {
 }
 func toPromotionPageResponse(p entity.PromotionPage) promotionPageResponse {
 	return promotionPageResponse{Items: convertSlice(p.Items, toManagedPromotionResponse), Page: p.Page, Limit: p.Limit}
+}
+
+func toDishViewsReportResponse(report entity.DishViewsReport) dishViewsReportResponse {
+	return dishViewsReportResponse{
+		Meta: reportMetaResponse{RefreshedAt: report.RefreshedAt.UTC()},
+		Periods: convertSlice(report.Periods, func(p entity.DishViewsPeriod) dishViewsPeriodResponse {
+			return dishViewsPeriodResponse{
+				PeriodStart:        p.Start.Format(time.DateOnly),
+				PeriodEnd:          p.End.Format(time.DateOnly),
+				Views:              p.Views,
+				UniqueDishes:       p.UniqueDishes,
+				ViewsChange:        p.Change,
+				ViewsChangePercent: p.ChangePercent,
+			}
+		}),
+	}
+}
+
+func toDishPopularityItemResponse(
+	item entity.DishPopularityItem,
+) dishPopularityItemResponse {
+	return dishPopularityItemResponse{
+		DishID:           item.DishID,
+		DishName:         item.DishName,
+		CategoryID:       item.CategoryID,
+		CategoryName:     item.CategoryName,
+		DishStatus:       item.DishStatus,
+		Views:            item.Views,
+		ViewSharePercent: item.ViewSharePercent,
+		RankPosition:     item.RankPosition,
+		CategoryViews:    item.CategoryViews,
+	}
+}
+
+func toDishPopularityReportResponse(
+	items []entity.DishPopularityItem,
+) dishPopularityReportResponse {
+	return dishPopularityReportResponse{
+		Items: convertSlice(items, toDishPopularityItemResponse),
+	}
+}
+
+func toMenuCompositionItemResponse(
+	item entity.MenuCompositionItem,
+) menuCompositionItemResponse {
+	return menuCompositionItemResponse{
+		DishID:        item.DishID,
+		DishName:      item.DishName,
+		CategoryID:    item.CategoryID,
+		CategoryName:  item.CategoryName,
+		PortionWeight: item.PortionWeight,
+		Calories:      item.Calories,
+		Protein:       item.Protein,
+		Fat:           item.Fat,
+		Carbohydrates: item.Carbohydrates,
+		IsManual:      item.IsManual,
+		DishStatus:    item.DishStatus,
+		Allergens:     convertSlice(item.Allergens, toAllergenResponse),
+	}
+}
+
+func toMenuCompositionReportResponse(
+	items []entity.MenuCompositionItem,
+) menuCompositionReportResponse {
+	return menuCompositionReportResponse{
+		Items: convertSlice(items, toMenuCompositionItemResponse),
+	}
+}
+
+func toAllergenPrevalenceItemResponse(
+	item entity.AllergenPrevalenceItem,
+) allergenPrevalenceItemResponse {
+	return allergenPrevalenceItemResponse{
+		AllergenID:       item.AllergenID,
+		AllergenName:     item.AllergenName,
+		IngredientCount:  item.IngredientCount,
+		DishCount:        item.DishCount,
+		MenuDishCount:    item.MenuDishCount,
+		DishSharePercent: item.DishSharePercent,
+	}
+}
+
+func toAllergenPrevalenceReportResponse(
+	items []entity.AllergenPrevalenceItem,
+) allergenPrevalenceReportResponse {
+	return allergenPrevalenceReportResponse{
+		Items: convertSlice(items, toAllergenPrevalenceItemResponse),
+	}
+}
+
+func toIngredientUsageDishResponse(
+	dish entity.IngredientUsageDish,
+) ingredientUsageDishResponse {
+	return ingredientUsageDishResponse{
+		ID:   dish.ID,
+		Name: dish.Name,
+	}
+}
+
+func toIngredientUsageItemResponse(
+	item entity.IngredientUsageItem,
+) ingredientUsageItemResponse {
+	return ingredientUsageItemResponse{
+		IngredientID:   item.IngredientID,
+		IngredientName: item.IngredientName,
+		DishCount:      item.DishCount,
+		Dishes:         convertSlice(item.Dishes, toIngredientUsageDishResponse),
+	}
+}
+
+func toIngredientUsageReportResponse(
+	items []entity.IngredientUsageItem,
+) ingredientUsageReportResponse {
+	return ingredientUsageReportResponse{
+		Items: convertSlice(items, toIngredientUsageItemResponse),
+	}
+}
+
+func toChangeHistoryItemResponse(
+	item entity.ChangeHistoryItem,
+) changeHistoryItemResponse {
+	return changeHistoryItemResponse{
+		AuditID:    item.AuditID,
+		ChangedAt:  item.ChangedAt.UTC(),
+		AdminID:    item.AdminID,
+		AdminLogin: item.AdminLogin,
+		EntityType: item.EntityType,
+		EntityID:   item.EntityID,
+		Operation:  item.Operation,
+		OldData:    item.OldData,
+		NewData:    item.NewData,
+	}
+}
+
+func toChangeHistoryReportResponse(
+	items []entity.ChangeHistoryItem,
+	page, limit int,
+) changeHistoryReportResponse {
+	return changeHistoryReportResponse{
+		Items: convertSlice(items, toChangeHistoryItemResponse),
+		Page:  page,
+		Limit: limit,
+	}
 }

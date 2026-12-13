@@ -31,6 +31,12 @@ func (h *Handler) InitRouters() *gin.Engine {
 	admin := api.Group("/admin", h.requireAdmin)
 	admin.GET("/me", h.me)
 	admin.POST("/logout", h.logout)
+	admin.GET("/reports/views", h.dishViewsReport)
+	admin.GET("/reports/popularity", h.dishPopularityReport)
+	admin.GET("/reports/menu-composition", h.menuCompositionReport)
+	admin.GET("/reports/allergens", h.allergenPrevalenceReport)
+	admin.GET("/reports/ingredients", h.ingredientUsageReport)
+	admin.GET("/reports/audit", h.changeHistoryReport)
 
 	admin.GET("/categories", h.listCategories)
 	admin.GET("/categories/:id", h.getCategory)

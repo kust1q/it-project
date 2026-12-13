@@ -17,6 +17,7 @@ type DishFilter struct {
 
 type Dish struct {
 	ID              int64
+	Version         int64
 	CategoryID      *int64
 	Name            *string
 	Description     *string
@@ -222,4 +223,124 @@ type PromotionFilter struct {
 type PromotionPage struct {
 	Items       []Promotion
 	Page, Limit int
+}
+
+type DishViewsFilter struct {
+	From   time.Time
+	To     time.Time
+	Grain  string
+	DishID *int64
+}
+
+type DishViewsPeriod struct {
+	Start         time.Time
+	End           time.Time
+	Views         int64
+	UniqueDishes  int64
+	Change        *int64
+	ChangePercent *float64
+}
+
+type DishViewsReport struct {
+	Periods     []DishViewsPeriod
+	RefreshedAt time.Time
+}
+
+type DishPopularityFilter struct {
+	From             time.Time
+	ToExclusive      time.Time
+	CategoryID       *int64
+	Status           string
+	MinCategoryViews *int64
+}
+
+type DishPopularityItem struct {
+	DishID           int64
+	DishName         string
+	CategoryID       *int64
+	CategoryName     *string
+	DishStatus       string
+	Views            int64
+	ViewSharePercent float64
+	RankPosition     int64
+	CategoryViews    *int64
+}
+
+type MenuCompositionFilter struct {
+	CategoryID  *int64
+	MinCalories *float64
+	MaxCalories *float64
+	AllergenID  *int64
+	Status      string
+}
+
+type MenuCompositionItem struct {
+	DishID        int64
+	DishName      string
+	CategoryID    int64
+	CategoryName  string
+	PortionWeight float64
+	Calories      float64
+	Protein       float64
+	Fat           float64
+	Carbohydrates float64
+	IsManual      bool
+	DishStatus    string
+	Allergens     []Allergen
+}
+
+type AllergenPrevalenceFilter struct {
+	CategoryID *int64
+	AllergenID *int64
+	Status     string
+}
+
+type AllergenPrevalenceItem struct {
+	AllergenID       int64
+	AllergenName     string
+	IngredientCount  int64
+	DishCount        int64
+	MenuDishCount    int64
+	DishSharePercent float64
+}
+
+type IngredientUsageFilter struct {
+	CategoryID   *int64
+	IngredientID *int64
+	OnlyUnused   bool
+}
+
+type IngredientUsageDish struct {
+	ID   int64
+	Name string
+}
+
+type IngredientUsageItem struct {
+	IngredientID   int64
+	IngredientName string
+	DishCount      int64
+	Dishes         []IngredientUsageDish
+}
+
+type ChangeHistoryFilter struct {
+	From        time.Time
+	ToExclusive time.Time
+	AdminID     *int64
+	EntityType  string
+	EntityID    *int64
+	Operation   string
+	Page        int
+	Limit       int
+}
+
+type ChangeHistoryItem struct {
+	AuditID    int64
+	ChangedAt  time.Time
+	AdminID    *int64
+	AdminLogin *string
+	EntityType string
+	EntityID   int64
+	Operation  string
+	OldData    []byte
+	NewData    []byte
 }
