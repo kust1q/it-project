@@ -79,6 +79,10 @@ func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantI
 		return 0, fmt.Errorf("seed.base.catalog: %w", err)
 	}
 
+	offers := seed.Promotions(baseDate)
+	if err := seed.ValidatePromotions(offers, catalog.Dishes); err != nil {
+		return 0, err
+	}
 	tx, err := r.db.BeginTxx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {
 		return 0, fmt.Errorf("seed.restaurant batch 1 begin: %w", err)
@@ -114,7 +118,11 @@ func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantI
 	if err != nil {
 		return 0, err
 	}
-	if _, err := insertSeedDishes(ctx, tx, catalog.Dishes, ids, baseDate); err != nil {
+	dishIDs, err := insertSeedDishes(ctx, tx, catalog.Dishes, ids, baseDate)
+	if err != nil {
+		return 0, err
+	}
+	if err := insertSeedPromotions(ctx, tx, offers, dishIDs); err != nil {
 		return 0, err
 	}
 	if err := tx.Commit(); err != nil {

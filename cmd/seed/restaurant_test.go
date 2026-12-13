@@ -106,7 +106,8 @@ func TestSeedBaseIntegration(t *testing.T) {
  (SELECT count(*) FROM restaurant_contacts),(SELECT count(*) FROM restaurant_working_time),
  (SELECT count(*) FROM categories),(SELECT count(*) FROM allergens),
  (SELECT count(*) FROM ingredients),(SELECT count(*) FROM ingredient_allergens),
- (SELECT count(*) FROM dishes),(SELECT count(*) FROM dish_ingredients),(SELECT count(*) FROM dish_nutrition))`)
+ (SELECT count(*) FROM dishes),(SELECT count(*) FROM dish_ingredients),(SELECT count(*) FROM dish_nutrition),
+ (SELECT count(*) FROM promotions),(SELECT count(*) FROM promotion_dishes))`)
 		if err != nil || got != want {
 			t.Fatalf("counts: got %s, want %s: %v", got, want, err)
 		}
@@ -121,24 +122,33 @@ func TestSeedBaseIntegration(t *testing.T) {
 	if _, err := repos[0].SeedBase(ctx, in, catalog, baseDate); err == nil || !strings.Contains(err.Error(), "schedule row 7") {
 		t.Fatalf("expected day 7 failure, got %v", err)
 	}
-	counts("0/0/0/0/0/0/0/0/0/0")
+	counts("0/0/0/0/0/0/0/0/0/0/0/0")
 	exec("ALTER TABLE restaurant_working_time DROP CONSTRAINT test_fail_day")
 	exec("ALTER TABLE ingredient_allergens ADD CONSTRAINT test_fail_link CHECK (false)")
 	if _, err := repos[0].SeedBase(ctx, in, catalog, baseDate); err == nil || !strings.Contains(err.Error(), "test_fail_link") {
 		t.Fatalf("expected rejected link, got %v", err)
 	}
-	counts("0/0/0/0/0/0/0/0/0/0")
+	counts("0/0/0/0/0/0/0/0/0/0/0/0")
 	exec("ALTER TABLE ingredient_allergens DROP CONSTRAINT test_fail_link")
 	exec("ALTER TABLE dish_ingredients ADD CONSTRAINT test_fail_recipe CHECK (false)")
 	if _, err := repos[0].SeedBase(ctx, in, catalog, baseDate); err == nil || !strings.Contains(err.Error(), "test_fail_recipe") {
 		t.Fatalf("expected recipe failure, got %v", err)
 	}
-	counts("0/0/0/0/0/0/0/0/0/0")
+	counts("0/0/0/0/0/0/0/0/0/0/0/0")
 	var audit int
 	if err := db.GetContext(ctx, &audit, "SELECT count(*) FROM audit_log"); err != nil || audit != 0 {
 		t.Fatalf("audit after rollback: %d, %v", audit, err)
 	}
 	exec("ALTER TABLE dish_ingredients DROP CONSTRAINT test_fail_recipe")
+	exec("ALTER TABLE promotion_dishes ADD CONSTRAINT test_fail_promo CHECK (false)")
+	if _, err := repos[0].SeedBase(ctx, in, catalog, baseDate); err == nil || !strings.Contains(err.Error(), "test_fail_promo") {
+		t.Fatalf("expected promotion link failure, got %v", err)
+	}
+	counts("0/0/0/0/0/0/0/0/0/0/0/0")
+	if err := db.GetContext(ctx, &audit, "SELECT count(*) FROM audit_log"); err != nil || audit != 0 {
+		t.Fatalf("promotion rollback audit: %d, %v", audit, err)
+	}
+	exec("ALTER TABLE promotion_dishes DROP CONSTRAINT test_fail_promo")
 
 	for _, repo := range repos {
 		if err := repo.CheckSeedTarget(ctx); err != nil {
@@ -166,7 +176,8 @@ func TestSeedBaseIntegration(t *testing.T) {
 	if successes != 1 {
 		t.Fatalf("expected one successful load, got %d", successes)
 	}
-	counts("1/4/7/12/14/160/86/120/696/120")
+	counts("1/4/7/12/14/160/86/120/696/120/6/10")
+	checkSeedPromotions(t, ctx, db, repos[0], catalog, baseDate)
 	checkSeedDishes(t, ctx, db, catalog, baseDate)
 	for i, c := range catalog.Categories {
 		var position int
