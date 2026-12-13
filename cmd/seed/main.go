@@ -42,7 +42,8 @@ func run() error {
 		return fmt.Errorf("seed.run.arguments: %w", err)
 	}
 
-	if _, err := seed.LoadCatalog(); err != nil {
+	catalog, err := seed.LoadCatalog()
+	if err != nil {
 		return fmt.Errorf("seed.run.catalog: %w", err)
 	}
 	restaurant := seed.Restaurant()
@@ -57,11 +58,15 @@ func run() error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	id, err := repo.SeedRestaurant(ctx, restaurant)
+	id, err := repo.SeedBase(ctx, restaurant, catalog)
 	if err != nil {
-		return fmt.Errorf("seed.run.restaurant: %w", err)
+		return fmt.Errorf("seed.run.base: %w", err)
 	}
-	fmt.Printf("Restaurant created: id=%d contacts=%d days=%d (catalog and views not loaded yet). Selected parameters: mode=%s seed=%d base-date=%s views=%d batch-size=%d\n", id, len(restaurant.Contacts), len(restaurant.WorkingTime),
+	links := 0
+	for _, item := range catalog.Ingredients {
+		links += len(item.Allergens)
+	}
+	fmt.Printf("Restaurant created: id=%d contacts=%d days=%d categories=%d allergens=%d ingredients=%d links=%d (dishes, promotions and views pending). Selected parameters: mode=%s seed=%d base-date=%s views=%d batch-size=%d\n", id, len(restaurant.Contacts), len(restaurant.WorkingTime), len(catalog.Categories), len(catalog.Allergens), len(catalog.Ingredients), links,
 		opts.mode, opts.seed, opts.baseDate.Format(time.DateOnly), opts.views, opts.batchSize)
 
 	return nil

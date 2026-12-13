@@ -37,7 +37,7 @@ func TestSeedRestaurantValidation(t *testing.T) {
 	}
 }
 
-func TestSeedRestaurantIntegration(t *testing.T) {
+func TestSeedBaseIntegration(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("TEST_DATABASE_URL is not set")
@@ -102,19 +102,31 @@ func TestSeedRestaurantIntegration(t *testing.T) {
 		t.Helper()
 		var got string
 		err := db.GetContext(ctx, &got, `SELECT concat_ws('/',(SELECT count(*) FROM restaurant),
- (SELECT count(*) FROM restaurant_contacts),(SELECT count(*) FROM restaurant_working_time))`)
+ (SELECT count(*) FROM restaurant_contacts),(SELECT count(*) FROM restaurant_working_time),
+ (SELECT count(*) FROM categories),(SELECT count(*) FROM allergens),
+ (SELECT count(*) FROM ingredients),(SELECT count(*) FROM ingredient_allergens))`)
 		if err != nil || got != want {
 			t.Fatalf("counts: got %s, want %s: %v", got, want, err)
 		}
 	}
 
+	catalog, err := seed.LoadCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
 	in := seed.Restaurant()
 	exec("ALTER TABLE restaurant_working_time ADD CONSTRAINT test_fail_day CHECK (day_of_week <> 7)")
-	if _, err := repos[0].SeedRestaurant(ctx, in); err == nil || !strings.Contains(err.Error(), "schedule row 7") {
+	if _, err := repos[0].SeedBase(ctx, in, catalog); err == nil || !strings.Contains(err.Error(), "schedule row 7") {
 		t.Fatalf("expected day 7 failure, got %v", err)
 	}
-	counts("0/0/0")
+	counts("0/0/0/0/0/0/0")
 	exec("ALTER TABLE restaurant_working_time DROP CONSTRAINT test_fail_day")
+	exec("ALTER TABLE ingredient_allergens ADD CONSTRAINT test_fail_link CHECK (false)")
+	if _, err := repos[0].SeedBase(ctx, in, catalog); err == nil || !strings.Contains(err.Error(), "test_fail_link") {
+		t.Fatalf("expected rejected link, got %v", err)
+	}
+	counts("0/0/0/0/0/0/0")
+	exec("ALTER TABLE ingredient_allergens DROP CONSTRAINT test_fail_link")
 
 	for _, repo := range repos {
 		if err := repo.CheckSeedTarget(ctx); err != nil {
@@ -126,7 +138,7 @@ func TestSeedRestaurantIntegration(t *testing.T) {
 	for _, repo := range repos {
 		go func() {
 			<-start
-			_, err := repo.SeedRestaurant(ctx, in)
+			_, err := repo.SeedBase(ctx, in, catalog)
 			results <- err
 		}()
 	}
@@ -142,7 +154,29 @@ func TestSeedRestaurantIntegration(t *testing.T) {
 	if successes != 1 {
 		t.Fatalf("expected one successful load, got %d", successes)
 	}
-	counts("1/4/7")
+	counts("1/4/7/12/14/160/86")
+	for i, c := range catalog.Categories {
+		var position int
+		if err := db.GetContext(ctx, &position, "SELECT position FROM categories WHERE name=$1", c.Name); err != nil || position != i+1 {
+			t.Fatalf("category %s: position %d, error %v", c.Code, position, err)
+		}
+	}
+	names := map[string]string{}
+	for _, a := range catalog.Allergens {
+		names[a.Code] = a.Name
+	}
+	for _, v := range catalog.Ingredients {
+		var id int64
+		if err := db.GetContext(ctx, &id, `SELECT id FROM ingredients WHERE name=$1 AND calories=$2 AND protein=$3 AND fat=$4 AND carbohydrates=$5`, v.Name, v.Calories, v.Protein, v.Fat, v.Carbohydrates); err != nil {
+			t.Fatalf("ingredient %s: %v", v.Code, err)
+		}
+		for _, code := range v.Allergens {
+			var found bool
+			if err := db.GetContext(ctx, &found, `SELECT EXISTS(SELECT FROM ingredient_allergens ia JOIN allergens a ON a.id=ia.allergen_id WHERE ia.ingredient_id=$1 AND a.name=$2)`, id, names[code]); err != nil || !found {
+				t.Fatalf("link %s/%s: %v", v.Code, code, err)
+			}
+		}
+	}
 	got, err := repos[0].GetRestaurant(ctx)
 	if err != nil {
 		t.Fatal(err)

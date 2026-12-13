@@ -10,6 +10,7 @@ import (
 	"github.com/lib/pq"
 
 	"project/internal/domain/entity"
+	"project/internal/seed"
 )
 
 func (r *PostgresRepository) CheckSeedTarget(ctx context.Context) error {
@@ -69,10 +70,14 @@ func checkSeedTargetTx(ctx context.Context, tx *sqlx.Tx) error {
 	return nil
 }
 
-func (r *PostgresRepository) SeedRestaurant(ctx context.Context, in entity.RestaurantInput) (int64, error) {
-	if in.Name == nil || in.Address == nil || len(in.Contacts) == 0 || len(in.WorkingTime) != 7 {
-		return 0, errors.New("seed.restaurant batch 1: expected a name, address, contacts and seven working days")
+func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantInput, catalog seed.Catalog) (int64, error) {
+	if err := seed.ValidateRestaurant(in); err != nil {
+		return 0, err
 	}
+	if err := catalog.Validate(); err != nil {
+		return 0, fmt.Errorf("seed.base.catalog: %w", err)
+	}
+
 	tx, err := r.db.BeginTxx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
 	if err != nil {
 		return 0, fmt.Errorf("seed.restaurant batch 1 begin: %w", err)
@@ -104,8 +109,11 @@ func (r *PostgresRepository) SeedRestaurant(ctx context.Context, in entity.Resta
 			return 0, fmt.Errorf("seed.restaurant batch 1 schedule row %d (day %d): %w", i+1, d.DayOfWeek, err)
 		}
 	}
+	if _, err := insertSeedCatalog(ctx, tx, catalog); err != nil {
+		return 0, err
+	}
 	if err := tx.Commit(); err != nil {
-		return 0, fmt.Errorf("seed.restaurant batch 1 commit: %w", err)
+		return 0, fmt.Errorf("seed.base commit: %w", err)
 	}
 	return id, nil
 }
