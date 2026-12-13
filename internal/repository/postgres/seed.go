@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
@@ -70,7 +71,7 @@ func checkSeedTargetTx(ctx context.Context, tx *sqlx.Tx) error {
 	return nil
 }
 
-func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantInput, catalog seed.Catalog) (int64, error) {
+func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantInput, catalog seed.Catalog, baseDate time.Time) (int64, error) {
 	if err := seed.ValidateRestaurant(in); err != nil {
 		return 0, err
 	}
@@ -109,7 +110,11 @@ func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantI
 			return 0, fmt.Errorf("seed.restaurant batch 1 schedule row %d (day %d): %w", i+1, d.DayOfWeek, err)
 		}
 	}
-	if _, err := insertSeedCatalog(ctx, tx, catalog); err != nil {
+	ids, err := insertSeedCatalog(ctx, tx, catalog)
+	if err != nil {
+		return 0, err
+	}
+	if _, err := insertSeedDishes(ctx, tx, catalog.Dishes, ids, baseDate); err != nil {
 		return 0, err
 	}
 	if err := tx.Commit(); err != nil {

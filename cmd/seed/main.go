@@ -58,7 +58,7 @@ func run() error {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	id, err := repo.SeedBase(ctx, restaurant, catalog)
+	id, err := repo.SeedBase(ctx, restaurant, catalog, opts.baseDate)
 	if err != nil {
 		return fmt.Errorf("seed.run.base: %w", err)
 	}
@@ -66,7 +66,11 @@ func run() error {
 	for _, item := range catalog.Ingredients {
 		links += len(item.Allergens)
 	}
-	fmt.Printf("Restaurant created: id=%d contacts=%d days=%d categories=%d allergens=%d ingredients=%d links=%d (dishes, promotions and views pending). Selected parameters: mode=%s seed=%d base-date=%s views=%d batch-size=%d\n", id, len(restaurant.Contacts), len(restaurant.WorkingTime), len(catalog.Categories), len(catalog.Allergens), len(catalog.Ingredients), links,
+	components := 0
+	for _, dish := range catalog.Dishes {
+		components += len(dish.Recipe)
+	}
+	fmt.Printf("Restaurant created: id=%d contacts=%d days=%d categories=%d allergens=%d ingredients=%d links=%d dishes=%d components=%d (promotions and views pending). Selected parameters: mode=%s seed=%d base-date=%s views=%d batch-size=%d\n", id, len(restaurant.Contacts), len(restaurant.WorkingTime), len(catalog.Categories), len(catalog.Allergens), len(catalog.Ingredients), links, len(catalog.Dishes), components,
 		opts.mode, opts.seed, opts.baseDate.Format(time.DateOnly), opts.views, opts.batchSize)
 
 	return nil

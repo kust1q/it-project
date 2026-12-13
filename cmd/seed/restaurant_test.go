@@ -98,13 +98,15 @@ func TestSeedBaseIntegration(t *testing.T) {
 		}
 		exec(string(data))
 	}
+	baseDate := time.Date(2026, 12, 1, 0, 0, 0, 0, time.FixedZone("MSK", 3*3600))
 	counts := func(want string) {
 		t.Helper()
 		var got string
 		err := db.GetContext(ctx, &got, `SELECT concat_ws('/',(SELECT count(*) FROM restaurant),
  (SELECT count(*) FROM restaurant_contacts),(SELECT count(*) FROM restaurant_working_time),
  (SELECT count(*) FROM categories),(SELECT count(*) FROM allergens),
- (SELECT count(*) FROM ingredients),(SELECT count(*) FROM ingredient_allergens))`)
+ (SELECT count(*) FROM ingredients),(SELECT count(*) FROM ingredient_allergens),
+ (SELECT count(*) FROM dishes),(SELECT count(*) FROM dish_ingredients),(SELECT count(*) FROM dish_nutrition))`)
 		if err != nil || got != want {
 			t.Fatalf("counts: got %s, want %s: %v", got, want, err)
 		}
@@ -116,17 +118,27 @@ func TestSeedBaseIntegration(t *testing.T) {
 	}
 	in := seed.Restaurant()
 	exec("ALTER TABLE restaurant_working_time ADD CONSTRAINT test_fail_day CHECK (day_of_week <> 7)")
-	if _, err := repos[0].SeedBase(ctx, in, catalog); err == nil || !strings.Contains(err.Error(), "schedule row 7") {
+	if _, err := repos[0].SeedBase(ctx, in, catalog, baseDate); err == nil || !strings.Contains(err.Error(), "schedule row 7") {
 		t.Fatalf("expected day 7 failure, got %v", err)
 	}
-	counts("0/0/0/0/0/0/0")
+	counts("0/0/0/0/0/0/0/0/0/0")
 	exec("ALTER TABLE restaurant_working_time DROP CONSTRAINT test_fail_day")
 	exec("ALTER TABLE ingredient_allergens ADD CONSTRAINT test_fail_link CHECK (false)")
-	if _, err := repos[0].SeedBase(ctx, in, catalog); err == nil || !strings.Contains(err.Error(), "test_fail_link") {
+	if _, err := repos[0].SeedBase(ctx, in, catalog, baseDate); err == nil || !strings.Contains(err.Error(), "test_fail_link") {
 		t.Fatalf("expected rejected link, got %v", err)
 	}
-	counts("0/0/0/0/0/0/0")
+	counts("0/0/0/0/0/0/0/0/0/0")
 	exec("ALTER TABLE ingredient_allergens DROP CONSTRAINT test_fail_link")
+	exec("ALTER TABLE dish_ingredients ADD CONSTRAINT test_fail_recipe CHECK (false)")
+	if _, err := repos[0].SeedBase(ctx, in, catalog, baseDate); err == nil || !strings.Contains(err.Error(), "test_fail_recipe") {
+		t.Fatalf("expected recipe failure, got %v", err)
+	}
+	counts("0/0/0/0/0/0/0/0/0/0")
+	var audit int
+	if err := db.GetContext(ctx, &audit, "SELECT count(*) FROM audit_log"); err != nil || audit != 0 {
+		t.Fatalf("audit after rollback: %d, %v", audit, err)
+	}
+	exec("ALTER TABLE dish_ingredients DROP CONSTRAINT test_fail_recipe")
 
 	for _, repo := range repos {
 		if err := repo.CheckSeedTarget(ctx); err != nil {
@@ -138,7 +150,7 @@ func TestSeedBaseIntegration(t *testing.T) {
 	for _, repo := range repos {
 		go func() {
 			<-start
-			_, err := repo.SeedBase(ctx, in, catalog)
+			_, err := repo.SeedBase(ctx, in, catalog, baseDate)
 			results <- err
 		}()
 	}
@@ -154,7 +166,8 @@ func TestSeedBaseIntegration(t *testing.T) {
 	if successes != 1 {
 		t.Fatalf("expected one successful load, got %d", successes)
 	}
-	counts("1/4/7/12/14/160/86")
+	counts("1/4/7/12/14/160/86/120/696/120")
+	checkSeedDishes(t, ctx, db, catalog, baseDate)
 	for i, c := range catalog.Categories {
 		var position int
 		if err := db.GetContext(ctx, &position, "SELECT position FROM categories WHERE name=$1", c.Name); err != nil || position != i+1 {
