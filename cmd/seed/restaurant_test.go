@@ -1,0 +1,178 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"project/internal/repository/postgres"
+	"project/internal/seed"
+
+	"github.com/jmoiron/sqlx"
+)
+
+func TestSeedRestaurantValidation(t *testing.T) {
+	in := seed.Restaurant()
+	if err := seed.ValidateRestaurant(in); err != nil {
+		t.Fatal(err)
+	}
+	in.Contacts[0].Value = " "
+	if err := seed.ValidateRestaurant(in); err == nil {
+		t.Fatal("accepted empty contact")
+	}
+	in = seed.Restaurant()
+	in.WorkingTime[6].DayOfWeek = 1
+	if err := seed.ValidateRestaurant(in); err == nil {
+		t.Fatal("accepted duplicate day")
+	}
+	in = seed.Restaurant()
+	in.WorkingTime[0].CloseTime = "08:00"
+	if err := seed.ValidateRestaurant(in); err == nil {
+		t.Fatal("accepted invalid hours")
+	}
+}
+
+func TestSeedRestaurantIntegration(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("TEST_DATABASE_URL is not set")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	control, err := sqlx.ConnectContext(ctx, "postgres", dsn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer control.Close()
+	schema := fmt.Sprintf("seed_test_%d", time.Now().UnixNano())
+	if _, err := control.ExecContext(ctx, "CREATE SCHEMA "+schema); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		cleanup, stop := context.WithTimeout(context.Background(), 15*time.Second)
+		defer stop()
+		if _, err := control.ExecContext(cleanup, "DROP SCHEMA "+schema+" CASCADE"); err != nil {
+			t.Errorf("cleanup: %v", err)
+		}
+	}()
+	var repos [2]*postgres.PostgresRepository
+	var pools [2]*sqlx.DB
+	for i := range pools {
+		target, err := seedTestDSN(dsn, schema)
+		if err != nil {
+			t.Fatal(err)
+		}
+		db, err := sqlx.ConnectContext(ctx, "postgres", target)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer db.Close()
+		db.SetMaxOpenConns(1)
+		var current string
+		if err := db.GetContext(ctx, &current, "SELECT current_schema()"); err != nil || current != schema {
+			t.Fatalf("wrong schema %q: %v", current, err)
+		}
+		pools[i] = db
+		repos[i] = postgres.NewRepository(db)
+	}
+	db := pools[0]
+	exec := func(query string) {
+		t.Helper()
+		if _, err := db.ExecContext(ctx, query); err != nil {
+			t.Fatal(err)
+		}
+	}
+	files, err := filepath.Glob(filepath.Join("..", "..", "internal", "migrations", "*.up.sql"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("migrations: %v", err)
+	}
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		exec(string(data))
+	}
+	counts := func(want string) {
+		t.Helper()
+		var got string
+		err := db.GetContext(ctx, &got, `SELECT concat_ws('/',(SELECT count(*) FROM restaurant),
+ (SELECT count(*) FROM restaurant_contacts),(SELECT count(*) FROM restaurant_working_time))`)
+		if err != nil || got != want {
+			t.Fatalf("counts: got %s, want %s: %v", got, want, err)
+		}
+	}
+
+	in := seed.Restaurant()
+	exec("ALTER TABLE restaurant_working_time ADD CONSTRAINT test_fail_day CHECK (day_of_week <> 7)")
+	if _, err := repos[0].SeedRestaurant(ctx, in); err == nil || !strings.Contains(err.Error(), "schedule row 7") {
+		t.Fatalf("expected day 7 failure, got %v", err)
+	}
+	counts("0/0/0")
+	exec("ALTER TABLE restaurant_working_time DROP CONSTRAINT test_fail_day")
+
+	for _, repo := range repos {
+		if err := repo.CheckSeedTarget(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	start := make(chan struct{})
+	results := make(chan error, 2)
+	for _, repo := range repos {
+		go func() {
+			<-start
+			_, err := repo.SeedRestaurant(ctx, in)
+			results <- err
+		}()
+	}
+	close(start)
+	successes := 0
+	for range 2 {
+		if err := <-results; err == nil {
+			successes++
+		} else if !strings.Contains(err.Error(), "restaurant is not empty") {
+			t.Errorf("unexpected error: %v", err)
+		}
+	}
+	if successes != 1 {
+		t.Fatalf("expected one successful load, got %d", successes)
+	}
+	counts("1/4/7")
+	got, err := repos[0].GetRestaurant(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Name != *in.Name || got.Address != *in.Address || len(got.Contacts) != 4 || len(got.WorkingTime) != 7 {
+		t.Fatal("incomplete restaurant")
+	}
+	for i, c := range got.Contacts {
+		if c.Type != in.Contacts[i].Type || c.Value != in.Contacts[i].Value {
+			t.Fatalf("contact %d", i+1)
+		}
+	}
+	for i, d := range got.WorkingTime {
+		want := in.WorkingTime[i]
+		if d.DayOfWeek != want.DayOfWeek || (d.OpenTime != want.OpenTime && d.OpenTime != want.OpenTime+":00") || (d.CloseTime != want.CloseTime && d.CloseTime != want.CloseTime+":00") {
+			t.Fatalf("day %d: %+v", i+1, d)
+		}
+	}
+}
+
+func seedTestDSN(dsn, schema string) (string, error) {
+	if strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://") {
+		u, err := url.Parse(dsn)
+		if err != nil {
+			return "", fmt.Errorf("invalid test database URL")
+		}
+		q := u.Query()
+		q.Set("search_path", schema)
+		u.RawQuery = q.Encode()
+		return u.String(), nil
+	}
+	return dsn + " search_path=" + schema, nil
+}

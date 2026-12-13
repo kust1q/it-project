@@ -45,13 +45,23 @@ func run() error {
 	if _, err := seed.LoadCatalog(); err != nil {
 		return fmt.Errorf("seed.run.catalog: %w", err)
 	}
+	restaurant := seed.Restaurant()
+	if err := seed.ValidateRestaurant(restaurant); err != nil {
+		return err
+	}
 	repo, err := openSeedRepository(context.Background())
 	if err != nil {
 		return fmt.Errorf("seed.run.database: %w", err)
 	}
 	defer repo.Close()
 
-	fmt.Printf("Preflight passed (no database writes): mode=%s seed=%d base-date=%s views=%d batch-size=%d\n",
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	id, err := repo.SeedRestaurant(ctx, restaurant)
+	if err != nil {
+		return fmt.Errorf("seed.run.restaurant: %w", err)
+	}
+	fmt.Printf("Restaurant created: id=%d contacts=%d days=%d (catalog and views not loaded yet). Selected parameters: mode=%s seed=%d base-date=%s views=%d batch-size=%d\n", id, len(restaurant.Contacts), len(restaurant.WorkingTime),
 		opts.mode, opts.seed, opts.baseDate.Format(time.DateOnly), opts.views, opts.batchSize)
 
 	return nil

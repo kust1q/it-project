@@ -6,7 +6,10 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/jmoiron/sqlx"
 	"github.com/lib/pq"
+
+	"project/internal/domain/entity"
 )
 
 func (r *PostgresRepository) CheckSeedTarget(ctx context.Context) error {
@@ -15,6 +18,13 @@ func (r *PostgresRepository) CheckSeedTarget(ctx context.Context) error {
 		return fmt.Errorf("seed.begin: %w", err)
 	}
 	defer tx.Rollback()
+	if err := checkSeedTargetTx(ctx, tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func checkSeedTargetTx(ctx context.Context, tx *sqlx.Tx) error {
 
 	var schema string
 	if err := tx.GetContext(ctx, &schema, "SELECT coalesce(current_schema(), '')"); err != nil {
@@ -56,5 +66,46 @@ func (r *PostgresRepository) CheckSeedTarget(ctx context.Context) error {
 			return fmt.Errorf("seed: %s.%s is not empty; use an empty migrated database", schema, name)
 		}
 	}
-	return tx.Commit()
+	return nil
+}
+
+func (r *PostgresRepository) SeedRestaurant(ctx context.Context, in entity.RestaurantInput) (int64, error) {
+	if in.Name == nil || in.Address == nil || len(in.Contacts) == 0 || len(in.WorkingTime) != 7 {
+		return 0, errors.New("seed.restaurant batch 1: expected a name, address, contacts and seven working days")
+	}
+	tx, err := r.db.BeginTxx(ctx, &sql.TxOptions{Isolation: sql.LevelReadCommitted})
+	if err != nil {
+		return 0, fmt.Errorf("seed.restaurant batch 1 begin: %w", err)
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "LOCK TABLE restaurant IN SHARE ROW EXCLUSIVE MODE"); err != nil {
+		return 0, fmt.Errorf("seed.restaurant batch 1 lock: %w", err)
+	}
+	if err := checkSeedTargetTx(ctx, tx); err != nil {
+		return 0, fmt.Errorf("seed.restaurant batch 1: %w", err)
+	}
+	var id int64
+	if err := tx.GetContext(ctx, &id, `
+ INSERT INTO restaurant (name, description, address)
+ VALUES ($1, COALESCE($2, ''), $3) RETURNING id`, in.Name, in.Description, in.Address); err != nil {
+		return 0, fmt.Errorf("seed.restaurant batch 1 row 1: %w", err)
+	}
+	for i, c := range in.Contacts {
+		if _, err := tx.ExecContext(ctx, `
+ INSERT INTO restaurant_contacts (restaurant_id, type, value)
+ VALUES ($1, $2, $3)`, id, c.Type, c.Value); err != nil {
+			return 0, fmt.Errorf("seed.restaurant batch 1 contact %d: %w", i+1, err)
+		}
+	}
+	for i, d := range in.WorkingTime {
+		if _, err := tx.ExecContext(ctx, `
+ INSERT INTO restaurant_working_time (restaurant_id, day_of_week, open_time, close_time)
+ VALUES ($1, $2, $3, $4)`, id, d.DayOfWeek, d.OpenTime, d.CloseTime); err != nil {
+			return 0, fmt.Errorf("seed.restaurant batch 1 schedule row %d (day %d): %w", i+1, d.DayOfWeek, err)
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, fmt.Errorf("seed.restaurant batch 1 commit: %w", err)
+	}
+	return id, nil
 }
