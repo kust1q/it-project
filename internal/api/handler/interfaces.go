@@ -9,8 +9,6 @@ import (
 )
 
 type MenuService interface {
-	Categories(context.Context) ([]entity.Category, error)
-	Category(context.Context, int64) (entity.Category, error)
 	Dishes(context.Context, entity.DishFilter) (entity.Page, error)
 	Dish(context.Context, int64) (entity.Dish, error)
 }

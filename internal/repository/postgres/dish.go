@@ -210,22 +210,13 @@ func (r *PostgresRepository) DeleteDish(ctx context.Context, adminID, id int64) 
 	if err = tx.SelectContext(ctx, &keys, `SELECT object_key FROM dish_photos WHERE dish_id=$1`, id); err != nil {
 		return nil, fmt.Errorf("postgres.DeleteDish.photos: %w", err)
 	}
-	var promotionIDs []int64
-	if err = tx.SelectContext(ctx, &promotionIDs, `
+	if _, err = tx.ExecContext(ctx, `
   SELECT p.id FROM promotions p JOIN promotion_dishes pd ON pd.promotion_id = p.id
   WHERE pd.dish_id = $1 ORDER BY p.id FOR UPDATE OF p`, id); err != nil {
 		return nil, fmt.Errorf("postgres.DeleteDish.lockPromotions: %w", writeError(err, errs.ErrConflict))
 	}
 	if _, err = tx.ExecContext(ctx, `DELETE FROM dishes WHERE id=$1`, id); err != nil {
 		return nil, fmt.Errorf("postgres.DeleteDish.delete: %w", writeError(err, errs.ErrConflict))
-	}
-	if len(promotionIDs) > 0 {
-		if _, err = tx.ExecContext(ctx, `
-  UPDATE promotions p SET is_enabled = false
-  WHERE p.id = ANY($1) AND p.is_enabled AND NOT p.applies_to_all
-    AND NOT EXISTS (SELECT 1 FROM promotion_dishes pd WHERE pd.promotion_id = p.id)`, pq.Array(promotionIDs)); err != nil {
-			return nil, fmt.Errorf("postgres.DeleteDish.disableEmptyPromotions: %w", writeError(err, errs.ErrConflict))
-		}
 	}
 	if err = tx.Commit(); err != nil {
 		return nil, fmt.Errorf("postgres.DeleteDish.commit: %w", writeError(err, errs.ErrConflict))

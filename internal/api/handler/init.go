@@ -29,7 +29,7 @@ func (h *Handler) InitRouters() *gin.Engine {
 
 	public := router.Group(publicAPIPath)
 	public.GET("/categories", h.listMenuCategories)
-	public.GET("/categories/:id", h.getMenuCategory)
+	public.GET("/categories/:id", h.getCategory)
 	public.GET("/dishes", h.listVisibleDishes)
 	public.GET("/dishes/:id", h.getVisibleDish)
 	public.GET("/info", h.info)

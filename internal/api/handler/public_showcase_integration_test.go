@@ -157,7 +157,8 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	repo := postgres.NewRepository(db)
 	logger := slog.Default()
-	router := New(Dependencies{Admin: catalogTestAdmin{id: actor}, Dishes: catalog.New(repo), Menu: menu.New(repo, logger), Showcase: showcase.New(repo), Media: media.New(repo, &showcaseTestPhotoStorage{}, logger)}, config.AdminConfig{}, logger).InitRouters()
+	catalogService := catalog.New(repo)
+	router := New(Dependencies{Admin: catalogTestAdmin{id: actor}, Dishes: catalogService, Categories: catalogService, Menu: menu.New(repo, logger), Showcase: showcase.New(repo), Media: media.New(repo, &showcaseTestPhotoStorage{}, logger)}, config.AdminConfig{}, logger).InitRouters()
 	serve := func(method, path, body string, admin bool) *httptest.ResponseRecorder {
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
@@ -254,9 +255,23 @@ func TestPublicShowcaseIntegration(t *testing.T) {
 	t.Log("public menu, filters, pagination, photos and administrative reads")
 	var categories []categoryResponse
 	get("/api/v1/public/categories", &categories)
-	if len(categories) != 2 {
+	if len(categories) != 2 || categories[0].ID != category || categories[1].ID != other {
 		t.Fatalf("categories: %+v", categories)
 	}
+	get("/api/v1/public/categories?search=me&sort=-name&limit=1", &categories)
+	if len(categories) != 1 || categories[0].ID != category {
+		t.Fatalf("filtered categories: %+v", categories)
+	}
+	get("/api/v1/public/categories?sort=-name&page=2&limit=1", &categories)
+	if len(categories) != 1 || categories[0].ID != category {
+		t.Fatalf("second category page: %+v", categories)
+	}
+	get("/api/v1/public/categories?page=3&limit=1", &categories)
+	if categories == nil || len(categories) != 0 {
+		t.Fatalf("empty category page: %+v", categories)
+	}
+	request("GET", "/api/v1/public/categories?sort=bad", "", false, 400)
+	request("GET", "/api/v1/public/categories?page=0", "", false, 400)
 	var cat categoryResponse
 	get(fmt.Sprintf("/api/v1/public/categories/%d", category), &cat)
 	if cat.ID != category {

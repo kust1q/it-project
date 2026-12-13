@@ -79,7 +79,7 @@ def check_showcase(client):
     dish_path = f"{ADMIN}/dishes/{dish_id}"
     public_path = f"{PUBLIC}/dishes/{dish_id}"
 
-    categories = client.request("GET", PUBLIC + "/categories", public=True)
+    categories = client.request("GET", f"{PUBLIC}/categories?search={client.prefix}", public=True)
     require(any(item["id"] == category["id"] for item in categories), "Public category list omitted fixture")
     home = client.request("GET", PUBLIC + "/home", public=True)
     signature, new, _ = home_ids(home)
@@ -104,8 +104,6 @@ def check_showcase(client):
             "Targeted promotion affected another dish")
     client.request("PUT", promotion_path, 200, {**offer, "is_enabled": False})
     require(client.request("GET", public_path, public=True)["final_price"] == 300, "Disabled promotion still applied")
-    client.delete_fixture(promotion_path)
-    client.request("GET", promotion_path, 404)
 
     for change, status in (("stop", "stopped"), ("archive", "archived")):
         client.request("PUT", f"{dish_path}/{change}", 204, {"enabled": True})
@@ -123,3 +121,10 @@ def check_showcase(client):
 
     client.delete_fixture(photo_path)
     client.request("GET", photo["url"], 404, public=True)
+    client.request("PUT", promotion_path, 200, offer)
+    client.delete_fixture(dish_path)
+    disabled_promotion = client.request("GET", promotion_path)
+    require(not disabled_promotion["is_enabled"] and disabled_promotion["dish_ids"] == [],
+            "Deleting the last selected dish did not disable its promotion")
+    client.delete_fixture(promotion_path)
+    client.request("GET", promotion_path, 404)

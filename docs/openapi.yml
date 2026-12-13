@@ -29,6 +29,14 @@ paths:
     get:
       tags: [Публичное меню]
       summary: Получить категории меню
+      description: Возвращает массив категорий выбранной страницы. Пустая страница возвращается как пустой массив.
+      parameters:
+      - {$ref: '#/components/parameters/Page'}
+      - {$ref: '#/components/parameters/Limit'}
+      - {$ref: '#/components/parameters/Search'}
+      - name: sort
+        in: query
+        schema: {type: string, enum: [name, -name, position, -position], default: position}
       responses:
         '200':
           description: Успешно
@@ -37,7 +45,7 @@ paths:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/Category'}
-                nullable: true
+        '400': {$ref: '#/components/responses/Error400'}
         '500': {$ref: '#/components/responses/Error500'}
   /api/v1/public/categories/{id}:
     get:

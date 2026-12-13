@@ -9,17 +9,13 @@ import (
 )
 
 func (h *Handler) listMenuCategories(c *gin.Context) {
-	categories, err := h.deps.Menu.Categories(c.Request.Context())
-	h.respond(c, convertSlice(categories, toCategoryResponse), err)
-}
-
-func (h *Handler) getMenuCategory(c *gin.Context) {
-	id, ok := idParam(c)
+	page, limit, ok := pagination(c)
 	if !ok {
 		return
 	}
-	category, err := h.deps.Menu.Category(c.Request.Context(), id)
-	h.respond(c, toCategoryResponse(category), err)
+	filter := entity.CategoryFilter{Page: page, Limit: limit, Search: c.Query("search"), Sort: c.Query("sort")}
+	value, err := h.deps.Categories.Categories(c.Request.Context(), filter)
+	h.respond(c, convertSlice(value.Items, toCategoryResponse), err)
 }
 
 func (h *Handler) listCategories(c *gin.Context) {
