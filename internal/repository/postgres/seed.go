@@ -71,7 +71,10 @@ func checkSeedTargetTx(ctx context.Context, tx *sqlx.Tx) error {
 	return nil
 }
 
-func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantInput, catalog seed.Catalog, baseDate time.Time) (int64, error) {
+func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantInput, catalog seed.Catalog, baseDate time.Time, views SeedViewOptions) (int64, error) {
+	if views.Count <= 0 || views.BatchSize <= 0 || baseDate.IsZero() {
+		return 0, errors.New("seed.views: expected positive count and batch size and a base date")
+	}
 	if err := seed.ValidateRestaurant(in); err != nil {
 		return 0, err
 	}
@@ -124,6 +127,12 @@ func (r *PostgresRepository) SeedBase(ctx context.Context, in entity.RestaurantI
 	}
 	if err := insertSeedPromotions(ctx, tx, offers, dishIDs); err != nil {
 		return 0, err
+	}
+	if err := insertSeedViews(ctx, tx, baseDate, views); err != nil {
+		return 0, err
+	}
+	if _, err := tx.ExecContext(ctx, "CALL refresh_daily_dish_views()"); err != nil {
+		return 0, fmt.Errorf("seed.views.refresh: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
 		return 0, fmt.Errorf("seed.base commit: %w", err)

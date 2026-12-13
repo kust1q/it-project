@@ -9,6 +9,7 @@ import (
 	"os"
 	"time"
 
+	"project/internal/repository/postgres"
 	"project/internal/seed"
 	"project/internal/services/dishrules"
 )
@@ -60,9 +61,9 @@ func run() error {
 	}
 	defer repo.Close()
 
-	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
-	id, err := repo.SeedBase(ctx, restaurant, catalog, opts.baseDate)
+	id, err := repo.SeedBase(ctx, restaurant, catalog, opts.baseDate, postgres.SeedViewOptions{Seed: opts.seed, Count: opts.views, BatchSize: opts.batchSize})
 	if err != nil {
 		return fmt.Errorf("seed.run.base: %w", err)
 	}
@@ -78,7 +79,7 @@ func run() error {
 	for _, offer := range offers {
 		promotionLinks += len(offer.DishCodes)
 	}
-	fmt.Printf("Restaurant created: id=%d contacts=%d days=%d categories=%d allergens=%d ingredients=%d links=%d dishes=%d components=%d promotions=%d promotion-links=%d (views pending). Selected parameters: mode=%s seed=%d base-date=%s views=%d batch-size=%d\n", id, len(restaurant.Contacts), len(restaurant.WorkingTime), len(catalog.Categories), len(catalog.Allergens), len(catalog.Ingredients), links, len(catalog.Dishes), components, len(offers), promotionLinks,
+	fmt.Printf("Restaurant created: id=%d contacts=%d days=%d categories=%d allergens=%d ingredients=%d links=%d dishes=%d components=%d promotions=%d promotion-links=%d. Views loaded and daily statistics refreshed. mode=%s seed=%d base-date=%s views=%d batch-size=%d\n", id, len(restaurant.Contacts), len(restaurant.WorkingTime), len(catalog.Categories), len(catalog.Allergens), len(catalog.Ingredients), links, len(catalog.Dishes), components, len(offers), promotionLinks,
 		opts.mode, opts.seed, opts.baseDate.Format(time.DateOnly), opts.views, opts.batchSize)
 
 	return nil
@@ -92,7 +93,7 @@ func parseOptions(args []string, output io.Writer) (options, error) {
 	flags.Int64Var(&opts.seed, "seed", 42, "random seed")
 	date := flags.String("base-date", "2026-12-01", "base date in Moscow (YYYY-MM-DD)")
 	flags.IntVar(&opts.views, "views", 0, "view count (default: 5000 for demo, 100000 for benchmark)")
-	flags.IntVar(&opts.batchSize, "batch-size", 1000, "records per transaction")
+	flags.IntVar(&opts.batchSize, "batch-size", 1000, "view records per SQL insert (one transaction for the entire load)")
 	if err := flags.Parse(args); err != nil {
 		return options{}, err
 	}
