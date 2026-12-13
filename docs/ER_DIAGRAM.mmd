@@ -1,140 +1,144 @@
-erDiagram
-    %% PostgreSQL 022. UK1 = UNIQUE (restaurant_id, day_of_week).
+classDiagram
+    direction LR
+    %% PostgreSQL 022. Labels indicate maximum cardinality only.
+    %% UK1 = UNIQUE (restaurant_id, day_of_week).
     %% dish_views.dish_id has no FK since migration 010.
-    admins {
+    %% dish_of_day.id and daily_dish_views_refresh.singleton must be true.
+    %% numeric: precision 10, scale 2 except price (12,2) and discount_percent (5,2).
+    class admins {
         bigint id PK
         text login UK
         text password_hash
         boolean is_active
     }
-    allergens {
+    class allergens {
         bigint id PK
         text name UK
     }
-    audit_log {
+    class audit_log {
         bigint id PK
-        bigint admin_id FK "NULL"
+        bigint admin_id FK NULL
         text entity_type
         bigint entity_id
         text operation
         timestamptz changed_at
-        jsonb old_data "NULL"
-        jsonb new_data "NULL"
+        jsonb old_data NULL
+        jsonb new_data NULL
     }
-    categories {
+    class categories {
         bigint id PK
         text name UK
         integer position
     }
-    daily_dish_views_refresh {
-        boolean singleton PK "CHECK true"
+    class daily_dish_views_refresh {
+        boolean singleton PK
         timestamptz refreshed_at
     }
-    dish_ingredients {
-        bigint dish_id PK, FK
-        bigint ingredient_id PK, FK
-        numeric weight "numeric(10,2)"
+    class dish_ingredients {
+        bigint dish_id PK FK
+        bigint ingredient_id PK FK
+        numeric weight
     }
-    dish_nutrition {
-        bigint dish_id FK, PK
+    class dish_nutrition {
+        bigint dish_id FK PK
         boolean is_manual
-        numeric calories "numeric(10,2)?; NULL"
-        numeric protein "numeric(10,2)?; NULL"
-        numeric fat "numeric(10,2)?; NULL"
-        numeric carbohydrates "numeric(10,2)?; NULL"
+        numeric calories NULL
+        numeric protein NULL
+        numeric fat NULL
+        numeric carbohydrates NULL
     }
-    dish_of_day {
-        boolean id PK "CHECK true"
+    class dish_of_day {
+        boolean id PK
         bigint dish_id FK
         timestamptz selected_at
     }
-    dish_photos {
+    class dish_photos {
         bigint id PK
         bigint dish_id FK
         text object_key UK
         integer position
         boolean is_primary
     }
-    dish_views {
+    class dish_views {
         bigint id PK
-        bigint dish_id "no FK"
+        bigint dish_id
         timestamptz viewed_at
     }
-    dishes {
+    class dishes {
         bigint id PK
         bigint category_id FK
         text name
         text description
-        numeric portion_weight "numeric(10,2)"
-        numeric price "numeric(12,2)"
-        timestamptz stopped_until "NULL"
+        numeric portion_weight
+        numeric price
+        timestamptz stopped_until NULL
         boolean is_archived
         timestamptz created_at
-        timestamptz signature_since "NULL"
+        timestamptz signature_since NULL
         bigint version
     }
-    ingredient_allergens {
-        bigint ingredient_id PK, FK
-        bigint allergen_id FK, PK
+    class ingredient_allergens {
+        bigint ingredient_id PK FK
+        bigint allergen_id FK PK
     }
-    ingredients {
+    class ingredients {
         bigint id PK
         text name UK
-        numeric calories "numeric(10,2)"
-        numeric protein "numeric(10,2)"
-        numeric fat "numeric(10,2)"
-        numeric carbohydrates "numeric(10,2)"
+        numeric calories
+        numeric protein
+        numeric fat
+        numeric carbohydrates
     }
-    promotion_dishes {
-        bigint promotion_id FK, PK
-        bigint dish_id FK, PK
+    class promotion_dishes {
+        bigint promotion_id FK PK
+        bigint dish_id FK PK
     }
-    promotions {
+    class promotions {
         bigint id PK
         text name
-        numeric discount_percent "numeric(5,2)"
+        numeric discount_percent
         timestamptz starts_at
         timestamptz ends_at
         boolean is_enabled
         boolean applies_to_all
     }
-    restaurant {
+    class restaurant {
         bigint id PK
         text name
         text description
         text address
     }
-    restaurant_contacts {
+    class restaurant_contacts {
         bigint id PK
         bigint restaurant_id FK
         text type
         text value
     }
-    restaurant_photos {
+    class restaurant_photos {
         bigint id PK
         bigint restaurant_id FK
         text object_key UK
         text caption
         integer position
     }
-    restaurant_working_time {
+    class restaurant_working_time {
         bigint id PK
-        bigint restaurant_id FK, UK "UK1"
-        smallint day_of_week UK "UK1"
+        bigint restaurant_id FK UK1
+        smallint day_of_week UK1
         time open_time
         time close_time
     }
-    restaurant ||..o{ restaurant_photos : "restaurant_id"
-    categories ||..o{ dishes : "category_id"
-    dishes ||..o{ dish_photos : "dish_id"
-    ingredients ||--o{ dish_ingredients : "ingredient_id"
-    dishes ||--o{ dish_ingredients : "dish_id"
-    allergens ||--o{ ingredient_allergens : "allergen_id"
-    ingredients ||--o{ ingredient_allergens : "ingredient_id"
-    dishes ||--o| dish_nutrition : "dish_id"
-    promotions ||--o{ promotion_dishes : "promotion_id"
-    dishes ||--o{ promotion_dishes : "dish_id"
-    admins |o..o{ audit_log : "admin_id"
-    restaurant ||..o{ restaurant_contacts : "restaurant_id"
-    restaurant ||..o{ restaurant_working_time : "restaurant_id"
-    dishes ||..o| dish_of_day : "dish_id"
+    restaurant "1" -- "N" restaurant_photos : restaurant_id
+    categories "1" -- "N" dishes : category_id
+    dishes "1" -- "N" dish_photos : dish_id
+    ingredients "1" -- "N" dish_ingredients : ingredient_id
+    dishes "1" -- "N" dish_ingredients : dish_id
+    allergens "1" -- "N" ingredient_allergens : allergen_id
+    ingredients "1" -- "N" ingredient_allergens : ingredient_id
+    dishes "1" -- "1" dish_nutrition : dish_id
+    promotions "1" -- "N" promotion_dishes : promotion_id
+    dishes "1" -- "N" promotion_dishes : dish_id
+    admins "1" -- "N" audit_log : admin_id
+    restaurant "1" -- "N" restaurant_contacts : restaurant_id
+    restaurant "1" -- "N" restaurant_working_time : restaurant_id
+    dishes "1" -- "1" dish_of_day : dish_id
