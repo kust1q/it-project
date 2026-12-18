@@ -118,9 +118,9 @@ INSERT INTO dish_views(dish_id,viewed_at) VALUES
     (2,'2026-12-08 12:00+00'), (2,'2026-12-09 12:00+00'),
     (3,'2026-12-08 12:00+00');
 UPDATE dishes SET price=310 WHERE id=3;
+CALL refresh_daily_dish_views();
 DELETE FROM dishes WHERE id=3;
 COMMIT;
-CALL refresh_daily_dish_views();
 `
 
 func readReportRows(t *testing.T, format string, data []byte) [][]string {

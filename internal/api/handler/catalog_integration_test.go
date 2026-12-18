@@ -708,7 +708,14 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	request("PUT", dp+"/stop", `{"enabled":false}`, 204, true)
 	listContainsDish("active", true)
 
+	var viewsBefore, viewsAfter int
+	if err := db.GetContext(ctx, &viewsBefore, `SELECT count(*) FROM dish_views WHERE dish_id=$1`, dishResult.ID); err != nil || viewsBefore == 0 {
+		t.Fatalf("missing dish view history: count=%d err=%v", viewsBefore, err)
+	}
 	request("PUT", dp+"/archive", `{"enabled":true}`, 204, true)
+	if err := db.GetContext(ctx, &viewsAfter, `SELECT count(*) FROM dish_views WHERE dish_id=$1`, dishResult.ID); err != nil || viewsAfter != viewsBefore {
+		t.Fatalf("archive changed views: before=%d after=%d err=%v", viewsBefore, viewsAfter, err)
+	}
 	listContainsDish("archived", true)
 	listContainsDish("active", false)
 	checkCode(request("DELETE", ip, "", 409, true), "ingredient_in_use")
@@ -754,10 +761,6 @@ func TestCatalogAdminIntegration(t *testing.T) {
 		t.Fatalf("photo metadata was not deleted: exists=%v err=%v", individualPhotoExists, err)
 	}
 
-	var viewsBefore, viewsAfter int
-	if err := db.GetContext(ctx, &viewsBefore, `SELECT count(*) FROM dish_views WHERE dish_id=$1`, dishResult.ID); err != nil || viewsBefore == 0 {
-		t.Fatalf("missing dish view history: count=%d err=%v", viewsBefore, err)
-	}
 	request("DELETE", dp, "", 204, true)
 	checkCode(request("GET", dp, "", 404, true), "not_found")
 	var relatedRowsExist bool
@@ -766,8 +769,8 @@ func TestCatalogAdminIntegration(t *testing.T) {
 	  OR EXISTS(SELECT 1 FROM dish_nutrition WHERE dish_id=$2)`, dishPhotoID, dishResult.ID); err != nil || relatedRowsExist {
 		t.Fatalf("related dish rows were not deleted: exists=%v err=%v", relatedRowsExist, err)
 	}
-	if err := db.GetContext(ctx, &viewsAfter, `SELECT count(*) FROM dish_views WHERE dish_id=$1`, dishResult.ID); err != nil || viewsAfter != viewsBefore {
-		t.Fatalf("dish view history changed: before=%d after=%d err=%v", viewsBefore, viewsAfter, err)
+	if err := db.GetContext(ctx, &viewsAfter, `SELECT count(*) FROM dish_views WHERE dish_id=$1`, dishResult.ID); err != nil || viewsAfter != 0 {
+		t.Fatalf("views remain after deletion: count=%d err=%v", viewsAfter, err)
 	}
 	if !slices.Equal(photoStorage.deleted, []string{firstPhotoKey, secondPhotoKey}) {
 		t.Fatalf("deleted storage keys = %v, want both photo keys once", photoStorage.deleted)

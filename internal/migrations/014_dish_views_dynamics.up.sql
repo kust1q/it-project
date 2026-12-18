@@ -51,6 +51,7 @@ BEGIN
                sum(d.view_count)::bigint AS view_total,
                count(DISTINCT d.dish_id) AS dish_total
         FROM daily_dish_views AS d
+        JOIN dishes AS dish ON dish.id = d.dish_id
         WHERE d.view_date BETWEEN p_from AND p_to
           AND (p_dish_id IS NULL OR d.dish_id = p_dish_id)
         GROUP BY 1

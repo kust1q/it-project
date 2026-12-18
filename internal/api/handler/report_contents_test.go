@@ -88,7 +88,7 @@ func TestReportContentsIntegration(t *testing.T) {
 	}{
 		{"views", "views?" + period + "&dish_id=1", views, 3},
 		{"weekly", "views?" + period + "&grain=week", views, 1},
-		{"popularity", "popularity?" + period, popularity, 4},
+		{"popularity", "popularity?" + period, popularity, 3},
 		{"category", "popularity?" + period + "&min_category_views=4", byCategory, 2},
 		{"zero_threshold", "popularity?" + period + "&category_id=2&min_category_views=0", byCategory, 1},
 		{"empty", "popularity?" + period + "&min_category_views=5", byCategory, 0},
@@ -120,6 +120,10 @@ func TestReportContentsIntegration(t *testing.T) {
 			items, ok := body[key].([]any)
 			if !ok || len(items) != tc.rows {
 				t.Fatalf("expected %d rows in %s, got %v", tc.rows, key, body[key])
+			}
+
+			if tc.name == "weekly" && items[0].(map[string]any)["views"] != json.Number("4") {
+				t.Fatalf("weekly total includes deleted dish: %v", items)
 			}
 
 			separator := "?"

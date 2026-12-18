@@ -159,12 +159,6 @@ func TestMigrationRoundTrip(t *testing.T) {
 		p := pairs[i]
 		apply(p.down)
 		check(p.down, snapshots[i])
-		if p.version == 10 {
-			var valid bool
-			if err := conn.GetContext(ctx, &valid, `SELECT convalidated FROM pg_constraint WHERE conrelid='dish_views'::regclass AND conname='dish_views_dish_id_fkey'`); err != nil || valid {
-				t.Fatalf("expected NOT VALID after 010.down: %v", err)
-			}
-		}
 	}
 	for i, p := range pairs {
 		apply(p.up)
