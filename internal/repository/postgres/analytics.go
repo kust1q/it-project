@@ -9,6 +9,20 @@ import (
 	"project/internal/domain/entity"
 )
 
+func (r *PostgresRepository) RefreshDailyDishViews(ctx context.Context, day time.Time) error {
+	var due bool
+	if err := r.db.GetContext(ctx, &due, "SELECT refreshed_at < $1 FROM daily_dish_views_refresh WHERE singleton", day); err != nil {
+		return fmt.Errorf("postgres.RefreshDailyDishViews.check: %w", err)
+	}
+	if !due {
+		return nil
+	}
+	if _, err := r.db.ExecContext(ctx, "CALL refresh_daily_dish_views()"); err != nil {
+		return fmt.Errorf("postgres.RefreshDailyDishViews.refresh: %w", err)
+	}
+	return nil
+}
+
 func (r *PostgresRepository) GetDishViewsReport(
 	ctx context.Context,
 	filter entity.DishViewsFilter,

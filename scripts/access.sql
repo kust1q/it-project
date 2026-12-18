@@ -39,4 +39,9 @@ GRANT INSERT (dish_id) ON dish_views TO restaurant_app;
 GRANT INSERT (admin_id, entity_type, entity_id, operation, old_data, new_data)
     ON audit_log TO restaurant_app;
 
+REVOKE EXECUTE ON PROCEDURE public.refresh_daily_dish_views() FROM PUBLIC;
+ALTER PROCEDURE public.refresh_daily_dish_views() SECURITY DEFINER
+    SET search_path = pg_catalog, public, pg_temp;
+GRANT EXECUTE ON PROCEDURE public.refresh_daily_dish_views() TO restaurant_app;
+
 COMMIT;

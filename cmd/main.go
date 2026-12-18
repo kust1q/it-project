@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
@@ -21,6 +22,7 @@ import (
 	"project/internal/services/analytics"
 	"project/internal/services/auth"
 	"project/internal/services/catalog"
+	"project/internal/services/dishrules"
 	"project/internal/services/ingredients"
 	"project/internal/services/media"
 	"project/internal/services/menu"
@@ -99,6 +101,13 @@ func run(logger *slog.Logger) error {
 		return fmt.Errorf("main.run.listenHTTP: %w", err)
 	}
 
+	var workers sync.WaitGroup
+	workers.Go(func() { runDailyViewsRefresh(ctx, postgresRepo, logger) })
+	defer func() {
+		stop()
+		workers.Wait()
+	}()
+
 	serverErrors := make(chan error, 1)
 	go func() {
 		serverErrors <- server.Serve(listener)
@@ -128,4 +137,21 @@ func run(logger *slog.Logger) error {
 	}
 	logger.Info("http server stopped")
 	return nil
+}
+
+func runDailyViewsRefresh(ctx context.Context, repo *postgres.PostgresRepository, logger *slog.Logger) {
+	for ctx.Err() == nil {
+		day := dishrules.MoscowDay(time.Now())
+		next := day.AddDate(0, 0, 1)
+		if err := repo.RefreshDailyDishViews(ctx, day); err != nil && ctx.Err() == nil {
+			logger.Error("failed to refresh daily dish views", "error", err)
+			next = time.Now().Add(time.Minute)
+		}
+
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(time.Until(next)):
+		}
+	}
 }
